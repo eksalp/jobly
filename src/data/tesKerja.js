@@ -24,6 +24,8 @@ import { soalDisc, soalEpps, soalTipe16, TIPS_DISC, TIPS_EPPS, TIPS_TIPE16 } fro
 import { TIPS_GAMBAR } from "./tes/gambar.js";
 import { BANK_KATA, BANK_TWK, BANK_LA, soalDiagram, TIPS_RBB, TIPS_TWK, TIPS_LA } from "./tes/bankBumn.js";
 import { BANK_BI, TIPS_BI } from "./tes/bankBi.js";
+import { buatSoalCpns, contohCpns, SKD, TIPS_SKD } from "./cpns/skd.js";
+export { nilaiSkd, poinSoal, SKD, NAMA_SUB, AMBANG_KHUSUS } from "./cpns/skd.js";
 export { hitungDisc, hitungEpps, hitungTipe16, DISC_DIMENSI, EPPS_KEBUTUHAN, TIPE16 } from "./tes/profil.js";
 
 /* ------------------------------------------------------------ acak */
@@ -297,10 +299,25 @@ export const JENIS_TES = [
   { id: "twk", kategori: "sikap", nama: t("Tes Wawasan Kebangsaan", "Civics & nationalism test"), ikon: "Flag", ket: t("Nasionalisme, integritas, bela negara, dan pilar negara (Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika).", "Nationalism, integrity, national defence, and the four state pillars."), info: t("30 soal · 25 menit", "30 questions · 25 minutes"), menit: 25, tips: TIPS_TWK },
   { id: "learning", kategori: "sikap", nama: t("Tes Learning Agility", "Learning agility test"), ikon: "TrendingUp", ket: t("Situasi kerja yang menguji kemauan dan kemampuan belajar dari pengalaman baru. Dipakai di RBB BUMN.", "Workplace scenarios testing how you learn from new experiences. Used in Indonesia's state-enterprise recruitment."), info: t("20 situasi · 15 menit", "20 scenarios · 15 minutes"), menit: 15, tips: TIPS_LA },
   { id: "bi", kategori: "kognitif", nama: t("Pengetahuan Umum & Kebanksentralan", "Economics & central banking"), ikon: "Building2", ket: t("Persiapan PCPM Bank Indonesia dan bank BUMN: kelembagaan BI, moneter, makroprudensial, sistem pembayaran, rupiah, dan ekonomi umum.", "For Bank Indonesia and state-bank selection: BI institutions, monetary policy, macroprudential, payments, rupiah, and economics."), info: t("40 soal · 30 menit", "40 questions · 30 minutes"), menit: 30, tips: TIPS_BI },
+  ...[1, 2, 3].map((n) => ({
+    id: `skd${n}`,
+    kategori: "cpns",
+    nama: t(`Tryout SKD CPNS ${n}`, `CPNS SKD tryout ${n}`),
+    ikon: "Landmark",
+    ket: t("Simulasi SKD lengkap seperti CAT BKN: TWK, TIU, dan TKP dengan bobot nilai dan ambang batas resmi.", "A full SKD simulation like the BKN CAT: TWK, TIU, and TKP with official scoring and pass marks."),
+    info: t(`${SKD.jumlah.TWK + SKD.jumlah.TIU + SKD.jumlah.TKP} soal · ${SKD.menit} menit`, `${SKD.jumlah.TWK + SKD.jumlah.TIU + SKD.jumlah.TKP} questions · ${SKD.menit} minutes`),
+    menit: SKD.menit,
+    tips: TIPS_SKD,
+    cpns: true,
+  })),
+  { id: "twkcpns", kategori: "cpns", nama: t("Latihan TWK CPNS", "CPNS TWK practice"), ikon: "Flag", ket: t("Nasionalisme, integritas, bela negara, pilar negara, dan bahasa negara sesuai kisi-kisi SKD.", "Nationalism, integrity, national defence, state pillars, and the national language, per the SKD outline."), info: t(`${SKD.jumlah.TWK} soal · 30 menit`, `${SKD.jumlah.TWK} questions · 30 minutes`), menit: 30, tips: TIPS_SKD, cpns: true },
+  { id: "tiucpns", kategori: "cpns", nama: t("Latihan TIU CPNS", "CPNS TIU practice"), ikon: "Brain", ket: t("Verbal (analogi, silogisme, analitis), numerik (berhitung, deret, perbandingan kuantitatif, soal cerita), dan figural.", "Verbal (analogies, syllogisms, analytical), numerical (arithmetic, series, quantitative comparison, word problems), and figural."), info: t(`${SKD.jumlah.TIU} soal · 35 menit`, `${SKD.jumlah.TIU} questions · 35 minutes`), menit: 35, tips: TIPS_SKD, cpns: true },
+  { id: "tkpcpns", kategori: "cpns", nama: t("Latihan TKP CPNS", "CPNS TKP practice"), ikon: "HeartHandshake", ket: t("Pelayanan publik, jejaring kerja, sosial budaya, TIK, profesionalisme, dan anti radikalisme. Setiap pilihan bernilai 1–5.", "Public service, networking, social-cultural, ICT, professionalism, and anti-radicalism. Each option scores 1–5."), info: t(`${SKD.jumlah.TKP} soal · 35 menit`, `${SKD.jumlah.TKP} questions · 35 minutes`), menit: 35, tips: TIPS_SKD, cpns: true },
   { id: "gambar", kategori: "gambar", nama: t("Latihan Tes Gambar", "Drawing test practice"), ikon: "PenTool", ket: t("Wartegg 8 kotak, menggambar orang, rumah-pohon-orang, dan pohon. Latihan bebas tanpa kuota.", "Wartegg 8 boxes, draw a person, house-tree-person, and tree. Free practice, no quota."), info: t("4 latihan · berwaktu", "4 exercises · timed"), menit: 0, tips: TIPS_GAMBAR, latihan: true },
 ];
 
 export const KATEGORI_TES = [
+  { id: "cpns", nama: t("CPNS: Seleksi Kompetensi Dasar", "CPNS: Basic Competency Test") },
   { id: "simulasi", nama: t("Simulasi seleksi lengkap", "Full selection simulations") },
   { id: "kognitif", nama: t("Kemampuan kognitif & inteligensi", "Cognitive ability & intelligence") },
   { id: "sikap", nama: t("Sikap kerja & konsentrasi", "Work attitude & concentration") },
@@ -333,9 +350,11 @@ export function buatSoal(jenis, benih, contoh = false) {
                                     : jenis === "twk" ? soalTwk(acak)
                                       : jenis === "learning" ? soalLa(acak)
                                         : jenis === "bi" ? soalBi(acak)
+                                          : jenis === "twkcpns" || jenis === "tiucpns" || jenis === "tkpcpns" || /^skd\d$/.test(jenis) ? buatSoalCpns(jenis, acak, { soalCfit, susunPilihan })
                                           : jenis === "rbb" ? [...soalTkd(acak), ...soalAkhlak(acak, 25).map((s) => ({ ...s, bagian: "AKHLAK" })), ...soalTwk(acak, 25).map((s) => ({ ...s, bagian: "Wawasan Kebangsaan" })), ...soalLa(acak, 10).map((s) => ({ ...s, bagian: "Learning Agility" }))]
                                             : [];
   if (!contoh) return daftar;
+  if (daftar[0]?.sub) return contohCpns(daftar);
   if (jenis === "disc") return daftar.slice(0, 4);
   if (jenis === "rbb" || jenis === "tkd") {
     // Contoh: satu soal dari setiap bagian

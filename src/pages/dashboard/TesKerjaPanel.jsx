@@ -11,10 +11,11 @@ import { useLangganan } from "../../context/LanggananContext";
 import {
   JENIS_TES, buatSoal, buatAcak, buatKraepelin, nilaiKraepelin, nilaiPilihan, hitungKepribadian,
   DIMENSI, KRAEPELIN, labelSkor, buatKecermatan, nilaiKecermatan, KECERMATAN, LABEL_KECERMATAN,
-  KATEGORI_TES, cariTes, hitungDisc, hitungEpps, hitungTipe16,
+  KATEGORI_TES, cariTes, hitungDisc, hitungEpps, hitungTipe16, nilaiSkd, poinSoal, SKD, NAMA_SUB,
 } from "../../data/tesKerja";
 import { Grid, Venn, TesDisc, TesGambar, HasilProfil, PaketSeleksi } from "./tes/KomponenTesLanjut";
 import { t } from "../../i18n.js";
+import { tautan } from "../../utils/navigasi";
 
 const IKON = {
   Columns3, BookA, Sigma, Brain, ScanSearch, UserRound, Languages, Shapes, Focus, GraduationCap,
@@ -589,6 +590,79 @@ function GrafikKraepelin({ perKolom, batas = KRAEPELIN.baris - 1 }) {
   );
 }
 
+/** Ringkasan nilai SKD: per subtes, ambang batas, dan total. */
+function HasilSkd({ skd }) {
+  const urut = ["TWK", "TIU", "TKP"].filter((k) => skd.sub[k]);
+  return (
+    <div className="pb-skd">
+      <div className={`pb-skd-total ${skd.lulus ? "lulus" : "gagal"}`}>
+        <div>
+          <b>{skd.total}</b>
+          <span>/ {skd.maks}</span>
+        </div>
+        <div>
+          <strong>{skd.lulus ? t("Memenuhi ambang batas", "Above the pass marks") : t("Belum memenuhi ambang batas", "Below the pass marks")}</strong>
+          <span>
+            {skd.lengkap
+              ? t("Nilai kumulatif SKD. Peringkat untuk SKB diambil dari peserta yang lulus ambang batas, berdasarkan nilai kumulatif.", "Total SKD score. SKB places go to applicants above the pass marks, ranked by total score.")
+              : t("Ambang batas disesuaikan dengan jumlah soal latihan ini.", "Pass marks are scaled to this practice set.")}
+          </span>
+        </div>
+      </div>
+      <div className="pb-skd-tabel">
+        <div className="kepala">
+          <span>{t("Subtes", "Subtest")}</span>
+          <span>{t("Nilai", "Score")}</span>
+          <span>{t("Ambang", "Pass mark")}</span>
+          <span>{t("Status", "Status")}</span>
+        </div>
+        {urut.map((k) => {
+          const x = skd.sub[k];
+          return (
+            <div key={k} className={x.lulus ? "lulus" : "gagal"}>
+              <span>
+                <b>{k}</b>
+                <small>{NAMA_SUB[k]}</small>
+              </span>
+              <span>
+                <b>{x.nilai}</b>
+                <small>/ {x.maks}</small>
+              </span>
+              <span>{x.ambang}</span>
+              <span className="status">{x.lulus ? <><Check size={13} /> {t("Lulus", "Pass")}</> : <><X size={13} /> {t(`Kurang ${x.ambang - x.nilai}`, `${x.ambang - x.nilai} short`)}</>}</span>
+              <i>
+                <em style={{ width: `${(x.nilai / x.maks) * 100}%` }} />
+                <u style={{ left: `${(x.ambang / x.maks) * 100}%` }} />
+              </i>
+              <small className="rinci">
+                {k === "TKP"
+                  ? t(`${x.benar} jawaban bernilai 5 · ${x.kosong} kosong`, `${x.benar} best answers · ${x.kosong} blank`)
+                  : t(`${x.benar} benar dari ${x.jumlah} · ${x.kosong} kosong`, `${x.benar} of ${x.jumlah} correct · ${x.kosong} blank`)}
+              </small>
+            </div>
+          );
+        })}
+      </div>
+      {skd.khusus?.length > 0 && (
+        <div className="pb-skd-khusus">
+          <b>{t("Ambang batas kebutuhan khusus", "Special-category pass marks")}</b>
+          {skd.khusus.map((k) => (
+            <span key={k.nama} className={k.lulus ? "lulus" : "gagal"}>
+              {k.lulus ? <Check size={13} /> : <X size={13} />} {k.nama}
+            </span>
+          ))}
+        </div>
+      )}
+      <p className="pb-tk-ket">
+        {t(
+          `Bobot nilai dan ambang batas mengikuti Kepmen PANRB Nomor 321 Tahun 2024 (TWK ${SKD.ambang.TWK}, TIU ${SKD.ambang.TIU}, TKP ${SKD.ambang.TKP}). Ketentuan bisa berubah setiap tahun, jadi cek kembali pengumuman resmi di sscasn.bkn.go.id.`,
+          `Scoring and pass marks follow PANRB Ministerial Decree 321/2024 (TWK ${SKD.ambang.TWK}, TIU ${SKD.ambang.TIU}, TKP ${SKD.ambang.TKP}). Rules can change each year, so check the official notice at sscasn.bkn.go.id.`,
+        )}
+      </p>
+    </div>
+  );
+}
+
 export function Hasil({ tes, sesi, soal, onKembali }) {
   const [tinjau, setTinjau] = useState(false);
   const [hanyaSalah, setHanyaSalah] = useState(false);
@@ -602,7 +676,9 @@ export function Hasil({ tes, sesi, soal, onKembali }) {
       </button>
       <div className="pb-panel">
         <span className="pb-label">{tes.nama}</span>
-        {profil && tes.id !== "kepribadian" ? (
+        {h.skd ? (
+          <HasilSkd skd={h.skd} />
+        ) : profil && tes.id !== "kepribadian" ? (
           <HasilProfil tes={tes} h={h} />
         ) : tes.id !== "kepribadian" ? (
           <div className="pb-tk-skor">
@@ -672,6 +748,7 @@ export function Hasil({ tes, sesi, soal, onKembali }) {
           </div>
         )}
 
+        {h.skd && <h4 className="pb-tk-sub">{t("Rincian per materi (TKP dalam poin)", "Breakdown by topic (TKP in points)")}</h4>}
         {h.perBagian && (
           <div className="pb-tk-batang">
             {Object.entries(h.perBagian).map(([b, v]) => (
@@ -717,7 +794,7 @@ export function Hasil({ tes, sesi, soal, onKembali }) {
               <ol className="pb-tk-bahas">
                 {soal.map((s, i) => {
                   const j = h.jawaban?.[i];
-                  const benar = j === s.a;
+                  const benar = s.w ? j != null && s.w[j] === 5 : j === s.a;
                   if (hanyaSalah && benar) return null;
                   const tampil = (k) => (k == null ? t("(kosong)", "(blank)") : isiPilihan(s, s.o[k], 34));
                   return (
@@ -729,13 +806,24 @@ export function Hasil({ tes, sesi, soal, onKembali }) {
                       <div className="pb-tk-bahas-jawab">
                         <span className="kamu">
                           {benar ? <Check size={13} /> : <X size={13} />} {t("Jawabanmu", "Your answer")}: {tampil(j)}
+                          {s.w && ` · ${poinSoal(s, j)} ${t("poin", "pts")}`}
                         </span>
                         {!benar && (
                           <span className="kunci">
-                            <Check size={13} /> {t("Kunci", "Answer")}: {tampil(s.a)}
+                            <Check size={13} /> {s.w ? t("Jawaban terbaik (5 poin)", "Best answer (5 pts)") : t("Kunci", "Answer")}: {tampil(s.a)}
                           </span>
                         )}
                       </div>
+                      {s.w && (
+                        <ol className="pb-tk-bobot" type="A">
+                          {s.o.map((o, k) => (
+                            <li key={k} className={k === j ? "dipilih" : ""}>
+                              <span>{o}</span>
+                              <b>{s.w[k]}</b>
+                            </li>
+                          ))}
+                        </ol>
+                      )}
                       {s.e && (
                         <div className="pb-tk-bahas-e">
                           <b>{t("Pembahasan", "Explanation")}</b>
@@ -758,7 +846,9 @@ export function Hasil({ tes, sesi, soal, onKembali }) {
 /*  Panel                                                              */
 /* ------------------------------------------------------------------ */
 
-export function TesKerjaPanel({ setActive }) {
+export function TesKerjaPanel({ setActive, mode = "umum" }) {
+  const cpns = mode === "cpns";
+  const daftarTes = JENIS_TES.filter((x) => (cpns ? x.cpns : !x.cpns));
   const { user } = useAuth();
   const langganan = useLangganan();
   const max = langganan.aktif && langganan.paket === "serius";
@@ -899,6 +989,9 @@ export function TesKerjaPanel({ setActive }) {
             simpan(tes, jalan.sesi, { profil: { skor: hitungEpps(soal, jawaban) }, jawaban }, 0, null);
           } else if (tes.id === "tipe16") {
             simpan(tes, jalan.sesi, { profil: hitungTipe16(soal, jawaban), jawaban }, 0, null);
+          } else if (tes.cpns) {
+            const n = nilaiSkd(soal, jawaban);
+            simpan(tes, jalan.sesi, { ...n, jawaban }, n.skor, soal);
           } else {
             const n = nilaiPilihan(soal, jawaban);
             simpan(tes, jalan.sesi, { ...n, jawaban }, n.skor, soal);
@@ -936,7 +1029,7 @@ export function TesKerjaPanel({ setActive }) {
     );
   }
 
-  const tercatat = JENIS_TES.filter((x) => !x.latihan);
+  const tercatat = daftarTes.filter((x) => !x.latihan);
   const selesai = tercatat.filter((x) => perJenis[x.id]?.status === "selesai").length;
 
   // Dari paket seleksi: gulir ke kartu tes dan sorot sebentar
@@ -958,7 +1051,7 @@ export function TesKerjaPanel({ setActive }) {
             <Ikon size={19} />
           </span>
           {tes.latihan && <span className="pb-tk-bebas">{t("Gratis · tanpa kuota", "Free · no quota")}</span>}
-          {s?.status === "selesai" && <span className="pb-tk-nilai">{tes.profil ? <Check size={13} /> : s.skor}</span>}
+          {s?.status === "selesai" && <span className="pb-tk-nilai">{tes.profil ? <Check size={13} /> : tes.cpns && s.hasil?.skd ? s.hasil.skd.total : s.skor}</span>}
         </div>
         <b>{tes.nama}</b>
         <p>{tes.ket}</p>
@@ -1028,22 +1121,59 @@ export function TesKerjaPanel({ setActive }) {
         </div>
       )}
 
-      <PaketSeleksi IKON={IKON} namaTes={(id) => cariTes(id)?.nama || id} statusTes={(id) => perJenis[id]?.status} onPilihTes={keKartu} />
+      {cpns ? (
+        <div className="pb-panel pb-skd-info">
+          <div>
+            <span className="pb-label">{t("Format SKD CPNS", "CPNS SKD format")}</span>
+            <p>
+              {t(
+                `${SKD.jumlah.TWK + SKD.jumlah.TIU + SKD.jumlah.TKP} soal dalam ${SKD.menit} menit. TWK dan TIU: benar 5, salah 0. TKP: setiap pilihan bernilai 1–5. Ambang batas TWK ${SKD.ambang.TWK}, TIU ${SKD.ambang.TIU}, TKP ${SKD.ambang.TKP}.`,
+                `${SKD.jumlah.TWK + SKD.jumlah.TIU + SKD.jumlah.TKP} questions in ${SKD.menit} minutes. TWK and TIU: correct 5, wrong 0. TKP: each option scores 1–5. Pass marks TWK ${SKD.ambang.TWK}, TIU ${SKD.ambang.TIU}, TKP ${SKD.ambang.TKP}.`,
+              )}
+            </p>
+          </div>
+          <a className="pb-btn pb-btn-outline pb-btn-sm" {...tautan("/cpns")}>
+            {t("Alur seleksi & materi SKB", "Selection steps & SKB topics")} <ArrowRight size={14} />
+          </a>
+        </div>
+      ) : (
+        <PaketSeleksi IKON={IKON} namaTes={(id) => cariTes(id)?.nama || id} statusTes={(id) => perJenis[id]?.status} onPilihTes={keKartu} />
+      )}
 
-      {KATEGORI_TES.map((k) => (
-        <section key={k.id} className="pb-tk-kategori">
-          <h3>{k.nama}</h3>
-          <div className="pb-tk-grid">{JENIS_TES.filter((x) => x.kategori === k.id).map(kartu)}</div>
-        </section>
-      ))}
+      {KATEGORI_TES.map((k) => {
+        const isi = daftarTes.filter((x) => x.kategori === k.id);
+        if (!isi.length) return null;
+        return (
+          <section key={k.id} className="pb-tk-kategori">
+            <h3>{k.nama}</h3>
+            <div className="pb-tk-grid">{isi.map(kartu)}</div>
+          </section>
+        );
+      })}
+
+      {!cpns && (
+        <a className="pb-panel pb-tk-ke-cpns" {...tautan("/dashboard/cpns")}>
+          <Landmark size={18} />
+          <span>
+            <b>{t("Persiapan CPNS", "CPNS preparation")}</b>
+            {t("Tryout SKD lengkap (TWK, TIU, TKP) dengan nilai dan ambang batas resmi ada di menu tersendiri.", "Full SKD tryouts (TWK, TIU, TKP) with official scoring have their own page.")}
+          </span>
+          <ArrowRight size={16} />
+        </a>
+      )}
 
       <div className="pb-tk-catatan">
         <AlertTriangle size={15} />
         <span>
-          {t(
-            "Tes ini adalah latihan yang meniru format psikotes umum di Indonesia. Hasilnya untuk mengenali kekuatan dan kelemahanmu, bukan diagnosis psikologis resmi. Kunci jawaban dan pembahasan tersedia setelah tes selesai.",
-            "These are practice tests modelled on common Indonesian psychometric formats. Results help you see strengths and weaknesses; they aren't an official psychological assessment. Answer keys and explanations are available after you finish.",
-          )}
+          {cpns
+            ? t(
+                "Soal disusun Workly mengikuti kisi-kisi SKD resmi (Kepmen PANRB Nomor 321 Tahun 2024), bukan soal asli BKN. Soal hitungan dibuat acak setiap tes. Kunci jawaban, bobot TKP, dan pembahasan tersedia setelah tes selesai.",
+                "Questions are written by Workly following the official SKD outline (PANRB Decree 321/2024), not real BKN items. Numerical items are generated fresh each time. Answer keys, TKP weights, and explanations are shown after you finish.",
+              )
+            : t(
+                "Tes ini adalah latihan yang meniru format psikotes umum di Indonesia. Hasilnya untuk mengenali kekuatan dan kelemahanmu, bukan diagnosis psikologis resmi. Kunci jawaban dan pembahasan tersedia setelah tes selesai.",
+                "These are practice tests modelled on common Indonesian psychometric formats. Results help you see strengths and weaknesses; they aren't an official psychological assessment. Answer keys and explanations are available after you finish.",
+              )}
         </span>
       </div>
     </div>

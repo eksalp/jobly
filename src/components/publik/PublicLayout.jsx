@@ -97,6 +97,9 @@ const I = {
   tes: { t: t("Tes persiapan kerja", "Job tests practice"), d: t("TPA, Kraepelin, CFIT, AKHLAK, DISC, EPPS, tes gambar", "Aptitude, Kraepelin, CFIT, DISC, EPPS, drawing tests"), path: ke("tes"), Ikon: ListChecks, max: true },
   fgd: { t: t("Simulasi FGD", "FGD simulation"), d: t("Diskusi kelompok 20 menit dengan peserta AI", "20-minute group discussion with AI participants"), path: ke("fgd"), Ikon: Users, max: true },
   rapor: { t: t("Rapor kesiapan kerja", "Job-readiness report"), d: t("Skor CV, interview, tes, sampai FGD", "CV, interview, tests, and FGD scores"), path: ke("rapor"), Ikon: Gauge, max: true },
+  cpnsInfo: { t: t("Panduan seleksi CPNS", "CPNS selection guide"), d: t("Alur pendaftaran, dokumen, nilai SKD, dan ambang batas", "Registration steps, documents, SKD scoring, and pass marks"), path: "/cpns", Ikon: Landmark, baru: true },
+  cpnsSkb: { t: t("Materi SKB per jabatan", "SKB topics by position"), d: t("Cari materi pokok SKB dari 460 jabatan", "Look up SKB topics for 460 positions"), path: "/cpns#skb", Ikon: Search, baru: true },
+  cpnsTryout: { t: t("Tryout SKD CPNS", "CPNS SKD tryouts"), d: t("TWK, TIU, TKP dengan nilai & ambang batas resmi", "TWK, TIU, TKP with official scoring"), path: ke("cpns"), Ikon: ListChecks, max: true },
   simulasi: { t: t("Simulasi interview", "Mock interview"), d: t("Latihan interview pakai suara", "Practice interviews by voice"), path: ke("simulasi"), Ikon: Mic, pro: true },
 };
 
@@ -111,6 +114,10 @@ export const MENU_APLIKASI = [
     ],
   },
   { label: t("Profil & CV", "Profile & CV"), kolom: [{ items: [I.profil, I.cv, I.coverletter, I.linkedin, I.portofolio] }] },
+  {
+    label: "CPNS",
+    kolom: [{ items: [I.cpnsInfo, I.cpnsTryout, I.cpnsSkb] }],
+  },
   {
     label: t("Persiapan", "Prepare"),
     kolom: [
@@ -140,6 +147,10 @@ export const MENU_PUBLIK = [
       { judul: t("Dengan AI", "With AI"), items: [I.review, I.pindah, I.simulasi] },
       { judul: t("Khusus Max", "Max only"), items: [I.fgd, I.tes, I.rapor] },
     ],
+  },
+  {
+    label: "CPNS",
+    kolom: [{ items: [I.cpnsInfo, I.cpnsTryout, I.cpnsSkb] }],
   },
   { label: t("Panduan Remote Working", "Remote Working Guide"), path: "/panduan", Ikon: BookOpen, sorot: true },
   { label: t("Peta gaji", "Salary map"), path: "/peta-gaji", Ikon: BarChart3 },

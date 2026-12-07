@@ -31,23 +31,41 @@
 //
 // Loker manual (admin, lihat manual.ts):
 //   /lokerbaru /lokermanual /lokerubah /lokertutup /lokerbuka
+//
+// Kiriman harian ke grup (lihat harian.ts):
+//   /idtopik                  admin: ID grup & topik tempat perintah diketik
+//   /kirimharian              admin: kirim 5 loker + 5 freelance sekarang
+//   Otomatis setiap pagi lewat pg_cron (header x-workly-jadwal).
+//
+// Di grup, bot hanya menanggapi perintah (bukan obrolan biasa) dan
+// membalas di topik yang sama.
 
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { bacaPermintaan } from "./parser.ts";
 import * as S from "./sertifikasi.ts";
 import * as U from "./urgent.ts";
 import * as M from "./manual.ts";
 import * as P from "./mitra.ts";
 import { kabariPerusahaan } from "../_shared/kabarPerusahaan.ts";
+import * as H from "./harian.ts";
 
 const TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 const RAHASIA = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "";
 const SITUS = (Deno.env.get("JOBLY_URL") ?? "https://workly.id").replace(/\/+$/, "");
 const PER_HALAMAN = 5;
+const KUNCI_JADWAL = Deno.env.get("KUNCI_JADWAL") ?? "";
+
+// Pesan dari topik grup: balasan dikirim ke topik yang sama
+const utas = new AsyncLocalStorage();
 
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 async function tg(metode, isi) {
+  const u = utas.getStore();
+  if (u && isi?.chat_id === u.chat && isi.message_thread_id === undefined && /^send/.test(metode)) {
+    isi = { ...isi, message_thread_id: u.topik };
+  }
   const res = await fetch(`https://api.telegram.org/bot${TOKEN}/${metode}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -76,8 +94,8 @@ function waktu(iso) {
   return `${Math.floor(hari / 30)} bulan lalu`;
 }
 
-async function cariLoker(f, kursor) {
-  const p = new URLSearchParams({ aksi: "daftar", n: String(PER_HALAMAN) });
+async function cariLoker(f, kursor, n = PER_HALAMAN) {
+  const p = new URLSearchParams({ aksi: "daftar", n: String(n) });
   Object.entries(f).forEach(([k, v]) => v && p.set(k, v));
   if (kursor) p.set("c", kursor);
   // Kunci bersama supaya lolos penjaga anti-scraping di /api/loker
@@ -94,6 +112,75 @@ const bacaKode = (s) => {
   const [q, kota, lokasi, tipe, bumn, urgent] = String(s || "").split("~");
   return Object.fromEntries(Object.entries({ q, kota, lokasi, tipe, bumn, urgent }).filter(([, v]) => v));
 };
+
+function barisLoker(r, opsi = {}) {
+  const posisi = r.title || r.posisi || "Lowongan";
+  const pt = r.company || r.perusahaan || "";
+  const lokasi = r.location || r.lokasi || "";
+  const url = `${SITUS}/loker/${U.kodeLoker(r._s || "db1", r.id)}`;
+  const tgl = opsi.tanpaTanggal ? "" : waktu(r.date_posted || r.created_at || r.posted_at);
+  const urgent = r.urgent === true && (!r.urgent_sampai || new Date(r.urgent_sampai).getTime() > Date.now());
+  const label = r.prioritas ? " · <i>Prioritas</i>" : urgent ? " · <i>Urgently hiring</i>" : "";
+  return `<b>${esc(posisi)}</b>${label}\n🏢 ${esc(pt)}${lokasi ? ` · 📍 ${esc(lokasi)}` : ""}${tgl ? ` · 🕒 ${tgl}` : ""}\n<a href="${url}">Lihat & lamar →</a>`;
+}
+
+/** 5 loker + 5 freelance ke grup. Mengembalikan ringkasan untuk log / admin. */
+async function kirimHarian() {
+  const grup = H.GRUP();
+  if (!grup) throw new Error("secret TELEGRAM_GRUP_ID belum di-set");
+  const tgl = H.tanggalHariIni();
+  const hasil = [];
+  const bagian = [
+    {
+      jenis: "loker",
+      filter: {},
+      topik: H.TOPIK_LOKER(),
+      judul: `💼 <b>Loker pilihan hari ini</b>\n${tgl}`,
+      tombol: { text: "Lihat semua loker", url: `${SITUS}/loker` },
+    },
+    {
+      jenis: "freelance",
+      filter: { db: "db2", tipe: "freelance" },
+      topik: H.TOPIK_FREELANCE(),
+      judul: `🧑‍💻 <b>Freelance pilihan hari ini</b>\n${tgl}`,
+      tombol: { text: "Lihat semua freelance", url: `${SITUS}/freelance` },
+      tanpaTanggal: true,
+    },
+  ];
+  for (const b of bagian) {
+    try {
+      const rows = await H.pilihLoker(cariLoker, b.filter, { freelance: b.jenis === "freelance" });
+      if (!rows.length) {
+        hasil.push(`${b.jenis}: tidak ada loker baru`);
+        continue;
+      }
+      const daftar = rows.map((r, i) => `${i + 1}. ${barisLoker(r, { tanpaTanggal: b.tanpaTanggal })}`).join("\n\n");
+      const res = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: grup,
+          ...(b.topik ? { message_thread_id: b.topik } : {}),
+          parse_mode: "HTML",
+          disable_web_page_preview: true,
+          text: `${b.judul}\n\n${daftar}\n\nCari loker lain langsung di bot: ketik posisi yang kamu cari.`,
+          reply_markup: { inline_keyboard: [[b.tombol]] },
+        }),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!j.ok) {
+        hasil.push(`${b.jenis}: Telegram menolak (${j.description || res.status})`);
+        continue;
+      }
+      await H.catatTerkirim(rows, b.jenis);
+      hasil.push(`${b.jenis}: ${rows.length} terkirim`);
+    } catch (e) {
+      hasil.push(`${b.jenis}: gagal (${e?.message})`);
+    }
+  }
+  console.log("harian:", hasil.join("; "));
+  return hasil;
+}
 
 async function kirimHasil(chatId, f, kursor = "", total = null) {
   let d;
@@ -115,17 +202,7 @@ async function kirimHasil(chatId, f, kursor = "", total = null) {
     });
   }
 
-  const daftar = rows
-    .map((r, i) => {
-      const posisi = r.title || r.posisi || "Lowongan";
-      const pt = r.company || r.perusahaan || "";
-      const lokasi = r.location || r.lokasi || "";
-      const url = `${SITUS}/loker/${U.kodeLoker(r._s || "db1", r.id)}`;
-      const tgl = waktu(r.date_posted || r.created_at || r.posted_at);
-      const urgent = r.urgent === true && (!r.urgent_sampai || new Date(r.urgent_sampai).getTime() > Date.now());
-      return `<b>${esc(posisi)}</b>${urgent ? " · <i>Urgently hiring</i>" : ""}\n🏢 ${esc(pt)}${lokasi ? ` · 📍 ${esc(lokasi)}` : ""}${tgl ? ` · 🕒 ${tgl}` : ""}\n<a href="${url}">Lihat & lamar →</a>`;
-    })
-    .join("\n\n");
+  const daftar = rows.map((r) => barisLoker(r)).join("\n\n");
 
   const kepala = kursor
     ? `🔎 Lanjutan <b>${esc(judulFilter(f))}</b>`
@@ -355,6 +432,12 @@ async function perintahManual(chatId, userId, perintah, teks) {
 serve(async (req) => {
   if (req.method !== "POST") return new Response("ok");
   if (!TOKEN) return new Response("TELEGRAM_BOT_TOKEN belum di-set", { status: 500 });
+  // Kiriman harian dari pg_cron
+  if (req.headers.get("x-workly-jadwal") !== null) {
+    if (!KUNCI_JADWAL || req.headers.get("x-workly-jadwal") !== KUNCI_JADWAL) return new Response("forbidden", { status: 403 });
+    const hasil = await kirimHarian().catch((e) => [`gagal: ${e?.message}`]);
+    return new Response(JSON.stringify({ hasil }), { headers: { "Content-Type": "application/json" } });
+  }
   if (RAHASIA && req.headers.get("x-telegram-bot-api-secret-token") !== RAHASIA) return new Response("forbidden", { status: 403 });
 
   let upd;
@@ -364,13 +447,21 @@ serve(async (req) => {
     return new Response("ok");
   }
 
+  const sumber = upd.message || upd.callback_query?.message;
+  const diTopik = sumber?.is_topic_message && sumber?.message_thread_id;
+  const konteks = diTopik ? { chat: sumber.chat.id, topik: sumber.message_thread_id } : undefined;
+  return utas.run(konteks, () => tangani(upd));
+});
+
+async function tangani(upd) {
   try {
     // Tombol "berikutnya"
     if (upd.callback_query) {
       const cq = upd.callback_query;
       const [jenis, kursor, kode, ekstra] = String(cq.data || "").split("|");
-      if (jenis === "m") {
-        // Moderasi loker pemberi kerja: m|s|id (setujui), m|t|id (tolak)
+      if (jenis === "m" && (kursor === "s" || kursor === "t") && /^\d+$/.test(kode || "")) {
+        // Moderasi loker pemberi kerja: m|s|id (setujui), m|t|id (tolak).
+        // Tombol "berikutnya" juga berawalan m| tetapi kodenya filter, bukan angka.
         if (!S.adalahAdmin(cq.from?.id)) {
           await tg("answerCallbackQuery", { callback_query_id: cq.id, text: "Khusus admin." });
           return new Response("ok");
@@ -468,6 +559,25 @@ Tanpa alasan khusus: <code>/tolakloker ${kode}</code>`, {
 
     const perintah = teks.split(/\s+/)[0].toLowerCase().replace(/@.*$/, "");
     const userId = pesan?.from?.id;
+    const diGrup = pesan?.chat?.type === "group" || pesan?.chat?.type === "supergroup";
+    // Di grup: abaikan obrolan biasa (termasuk balasan ke pesan bot)
+    if (diGrup && !teks.startsWith("/")) return new Response("ok");
+
+    if (perintah === "/idtopik") {
+      if (!S.adalahAdmin(userId)) return new Response("ok");
+      await kirim(
+        chatId,
+        `ID grup: <code>${esc(chatId)}</code>\nID topik: ${pesan?.message_thread_id && pesan?.is_topic_message ? `<code>${pesan.message_thread_id}</code>` : "(bukan di dalam topik / topik General)"}`,
+      );
+      return new Response("ok");
+    }
+    if (perintah === "/kirimharian") {
+      if (!S.adalahAdmin(userId)) return new Response("ok");
+      await kirim(chatId, "Mengirim loker harian ke grup...");
+      const hasil = await kirimHarian().catch((e) => [`gagal: ${e?.message}`]);
+      await kirim(chatId, `Selesai:\n${hasil.map((x) => `• ${esc(x)}`).join("\n")}`);
+      return new Response("ok");
+    }
 
     // Balasan admin atas permintaan alasan penolakan loker
     const asal = String(pesan?.reply_to_message?.text || "");
@@ -583,7 +693,7 @@ ${P.teksEmail(email, esc)}`);
     } else if (perintah === "/terbaru") {
       await kirimHasil(chatId, {});
     } else if (teks.startsWith("/")) {
-      await tg("sendMessage", { chat_id: chatId, parse_mode: "HTML", text: BANTUAN, disable_web_page_preview: true });
+      if (!diGrup) await tg("sendMessage", { chat_id: chatId, parse_mode: "HTML", text: BANTUAN, disable_web_page_preview: true });
     } else {
       await tg("sendChatAction", { chat_id: chatId, action: "typing" });
       await kirimHasil(chatId, bacaPermintaan(teks));
@@ -593,4 +703,4 @@ ${P.teksEmail(email, esc)}`);
   }
   // Selalu 200 supaya Telegram tidak mengirim ulang pesan yang sama
   return new Response("ok");
-});
+}

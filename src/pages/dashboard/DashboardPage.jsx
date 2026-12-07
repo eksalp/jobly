@@ -16,6 +16,8 @@ import { SettingsPanel } from "./SettingsPanel";
 import { RencanaPanel } from "./RencanaPanel";
 import { PortofolioPanel } from "./PortofolioPanel";
 import { TesKerjaPanel } from "./TesKerjaPanel";
+
+const CpnsPanel = (props) => <TesKerjaPanel {...props} mode="cpns" />;
 import { FgdPanel } from "./FgdPanel";
 import { RaporPanel } from "./RaporPanel";
 import { AdminSertifikasiPanel } from "./AdminSertifikasiPanel";
@@ -112,6 +114,14 @@ export const PANEL_META = {
       "Psychometric tests like those used by state firms, Bank Indonesia, banks, and large companies: aptitude, Kraepelin, CFIT, spatial, DISC, EPPS, and drawing tests.",
     ),
   },
+  cpns: {
+    grup: "CPNS",
+    title: t("Tryout SKD CPNS", "CPNS SKD tryouts"),
+    desc: t(
+      "Simulasi Seleksi Kompetensi Dasar: TWK, TIU, dan TKP dengan jumlah soal, waktu, bobot nilai, dan ambang batas sesuai ketentuan resmi.",
+      "Basic Competency Test simulations: TWK, TIU, and TKP with official question counts, timing, scoring, and pass marks.",
+    ),
+  },
   fgd: {
     grup: t("Persiapan", "Prepare"),
     title: t("Simulasi FGD", "FGD simulation"),
@@ -168,6 +178,7 @@ export const PANEL_COMPONENTS = {
   rencana: RencanaPanel,
   portofolio: PortofolioPanel,
   tes: TesKerjaPanel,
+  cpns: CpnsPanel,
   fgd: FgdPanel,
   rapor: RaporPanel,
   "admin-sertifikasi": AdminSertifikasiPanel,

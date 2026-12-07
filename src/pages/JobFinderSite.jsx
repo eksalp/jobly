@@ -16,6 +16,7 @@ import { BerandaPage } from "./publik/BerandaPage";
 import { LokerPage } from "./publik/LokerPage";
 import { DetailLokerPage } from "./publik/DetailLokerPage";
 import { LamarPage } from "./publik/LamarPage";
+import { CpnsPage } from "./publik/CpnsPage";
 import { KalkulatorPage } from "./publik/KalkulatorPage";
 import { FaqPage } from "./publik/FaqPage";
 import { DokumenPage } from "./publik/DokumenPage";
@@ -60,7 +61,7 @@ const DASH_IDS = Object.keys(PANEL_META);
  *   /pemberi-kerja/dasbor     Dasbor pemberi kerja (wajib masuk)
  *   /pemberi-kerja/admin      Moderasi loker pemberi kerja (admin)
  */
-const HALAMAN_PUBLIK = ["beranda", "loker", "detail", "kalkulator", "faq", "dokumen", "remote", "freelance", "magang", "bumn", "bidang", "sertifikasi", "cek", "petagaji", "panduan", "panduanDetail", "kelas", "latihan", "mitra", "lamar"];
+const HALAMAN_PUBLIK = ["beranda", "loker", "detail", "kalkulator", "faq", "dokumen", "remote", "freelance", "magang", "bumn", "bidang", "sertifikasi", "cek", "petagaji", "panduan", "panduanDetail", "kelas", "latihan", "mitra", "lamar", "cpns"];
 const DOKUMEN = ["kebijakan-privasi", "syarat-ketentuan", "disclaimer"];
 const HALAMAN_AUTH = ["login", "register", "forgot"];
 // Halaman pemberi kerja yang wajib masuk (bukan bagian dari dashboard pencari kerja)
@@ -109,6 +110,7 @@ function parsePath(pathname) {
   if (path === "/freelance") return { page: "freelance" };
   if (path === "/magang") return { page: "magang" };
   if (path === "/bumn") return { page: "bumn" };
+  if (path === "/cpns") return { page: "cpns" };
   if (path === "/bidang") return { page: "bidang" };
   if (path === "/sertifikasi") return { page: "sertifikasi" };
   if (path === "/cek-loker") return { page: "cek" };
@@ -283,6 +285,9 @@ function JobFinderApp() {
       break;
     case "detail":
       isi = <DetailLokerPage slug={rute.slug} />;
+      break;
+    case "cpns":
+      isi = <CpnsPage />;
       break;
     case "lamar":
       isi = <LamarPage nomor={rute.nomor} />;
