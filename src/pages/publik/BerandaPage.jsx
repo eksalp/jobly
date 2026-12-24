@@ -355,10 +355,10 @@ function AutopilotHero() {
 /** Pratinjau hasil Autopilot (data contoh) di sisi kanan hero. */
 function ContohHasil() {
   const langkah = [
-    t("CV terbaca · 412 kata", "CV read · 412 words"),
-    t("14 keahlian dikenali", "14 skills identified"),
-    t("2.340 loker relevan dipindai", "2,340 relevant jobs scanned"),
-    t("8 loker paling cocok", "8 best-matched jobs"),
+    t("CV terbaca: 412 kata", "CV read: 412 words"),
+    t("14 keahlian ditemukan", "14 skills found"),
+    t("2.340 loker sebidang diperiksa", "2,340 jobs in the same field checked"),
+    t("8 loker dengan kecocokan tertinggi", "8 jobs with the highest match"),
   ];
   return (
     <aside className="pb-contoh" aria-label={t("Contoh hasil Autopilot", "Sample Autopilot result")}>
@@ -378,7 +378,10 @@ function ContohHasil() {
         <div>
           <b>Staff Accounting</b>
           <small>PT Sentosa Logistik · Surabaya</small>
-          <em>{t("Tayang hari ini", "Posted today")}</em>
+          <span className="lencana">
+            <em>{t("Tayang hari ini", "Posted today")}</em>
+            <em className="prio">{t("Dari perusahaan langsung", "Direct from employer")}</em>
+          </span>
         </div>
         <span className="cincin" style={{ "--p": 92 }}>
           <b>92%</b>
@@ -400,6 +403,12 @@ function ContohHasil() {
           <span>{t("Buka di Gmail", "Open in Gmail")}</span>
         </div>
       </div>
+      <p className="catatan">
+        {t(
+          "Loker yang dipasang langsung oleh perusahaan di Workly ditaruh paling atas bila cocok dengan CV-mu.",
+          "Jobs posted directly by employers on Workly go to the top when they match your CV.",
+        )}
+      </p>
     </aside>
   );
 }
@@ -479,24 +488,24 @@ export function BerandaPage() {
             <b>{t("Baru", "New")}</b>
           </span>
           <h1>
-            {t("Tempel CV atau LinkedIn-mu.", "Drop your CV or LinkedIn.")} <span>{t("Workly yang carikan loker dan menulis email lamarannya.", "Workly finds the jobs and writes the emails.")}</span>
+            {t("Tempel CV atau link LinkedIn-mu.", "Drop in your CV or LinkedIn link.")} <span>{t("Dapat 8 loker yang cocok, lengkap dengan email lamarannya.", "Get 8 matching jobs, each with an application email.")}</span>
           </h1>
           <p className="pb-lede">
             {t(
-              `Dalam hitungan detik, Workly membaca CV atau profil LinkedIn-mu, memilih loker terbaru yang paling cocok dari ${total ? total.toLocaleString("id-ID") : "puluhan ribu"} lowongan, lalu menyiapkan email singkat untuk perekrutnya.`,
-              `In seconds, Workly reads your CV or LinkedIn profile, picks the newest best-matched jobs out of ${total ? total.toLocaleString("en-US") : "tens of thousands of"} openings, and drafts a short email to the recruiter.`,
+              `Workly mencocokkan isi CV-mu dengan ${total ? total.toLocaleString("id-ID") : "puluhan ribu"} lowongan aktif, mendahulukan yang baru tayang, lalu menyiapkan email singkat untuk perekrutnya. Kamu tinggal memeriksa dan mengirim.`,
+              `Workly matches your CV against ${total ? total.toLocaleString("en-US") : "tens of thousands of"} open jobs, puts the newest first, and drafts a short email to each recruiter. You review it and hit send.`,
             )}
           </p>
           <AutopilotHero />
           <ul className="pb-hero-ap-jaminan">
             <li>
-              <Check size={14} /> {t("Gratis, tanpa daftar", "Free, no sign-up")}
+              <Check size={14} /> {t("Gratis, tanpa perlu daftar", "Free, no sign-up needed")}
             </li>
             <li>
               <Check size={14} /> {t("CV dibaca di perangkatmu, tidak disimpan", "Your CV is read on your device, not stored")}
             </li>
             <li>
-              <Check size={14} /> {t("Hasil dalam ±15 detik", "Results in about 15 seconds")}
+              <Check size={14} /> {t("Hasil keluar sekitar 15 detik", "Results in about 15 seconds")}
             </li>
           </ul>
         </div>

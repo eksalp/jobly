@@ -437,7 +437,22 @@ async function aksiKandidat(p, penuh) {
           ["limit", String(n)],
         ])}`,
       );
-      return (data || []).map((r) => ({ ...r, _s: db.id }));
+      const rows = (data || []).map((r) => ({ ...r, _s: db.id }));
+      // Loker dari pemberi kerja (prioritas) yang cocok selalu ikut, walau
+      // tanggal tayangnya tidak masuk 300 terbaru di atas.
+      if (sk.ada?.has?.("prioritas")) {
+        const ada = new Set(rows.map((r) => String(r.id)));
+        const { data: prio } = await rest(
+          db,
+          `${db.tabel}?${qs([
+            ["select", sk.kolom],
+            ...susunFilter(sk, { kata, prioritas: true }, SUMBER_AGREGATOR),
+            ["limit", "50"],
+          ])}`,
+        ).catch(() => ({ data: [] }));
+        for (const r of prio || []) if (!ada.has(String(r.id))) rows.push({ ...r, _s: db.id });
+      }
+      return rows;
     }).map((x) => x.catch(() => [])),
   );
   return { rows: per.flat() };

@@ -40,6 +40,7 @@ export const PAKET_LOKER = [
 export const FITUR_LOKER = [
   t(`Tayang ${MASA_TAYANG_HARI} hari sebagai loker prioritas`, `Live for ${MASA_TAYANG_HARI} days as a priority job`),
   t("Tampil paling atas di pencarian yang cocok", "Shown first in matching searches"),
+  t("Didahulukan di hasil Autopilot pelamar yang CV-nya cocok", "Shown first in Autopilot results for candidates whose CV matches"),
   t("Masuk bagian Loker prioritas di beranda", "Featured in the homepage Priority jobs section"),
   t("Label Prioritas dan logo perusahaan", "Priority label and your company logo"),
   t("Statistik dilihat dan klik lamar", "View and apply-click statistics"),

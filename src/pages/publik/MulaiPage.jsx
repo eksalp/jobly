@@ -20,6 +20,8 @@ import { t } from "../../i18n.js";
 
 const SIMPAN = "workly:autopilot";
 const JUMLAH_HASIL = 8;
+const MAKS_PRIORITAS_ATAS = 2;
+const PERSEN_MIN_PRIORITAS = 60;
 const EMAIL_AWAL = 3;
 const rp = (n) => `Rp${Number(n).toLocaleString("id-ID")}`;
 const lamaAkses = (paket) => {
@@ -308,7 +310,7 @@ function KartuHasil({ j, no, email, onTulis, menulis, bolehTulis, terkunci }) {
           </span>
           <div className="lencana">
             {baru && <span className={`baru ${hariLalu(j.tanggal) === 0 ? "hari-ini" : ""}`}>{baru}</span>}
-            {j.prioritas && <span className="prio">{t("Prioritas", "Featured")}</span>}
+            {j.prioritas && <span className="prio">{t("Dipasang langsung oleh perusahaan", "Posted by the employer")}</span>}
             {(j.alasanTerms || []).slice(0, 3).map((k) => (
               <span key={k}>{k}</span>
             ))}
@@ -525,16 +527,21 @@ export function MulaiPage({ linkedin: linkedinAwal = "" }) {
 
       // 4. Cocokkan: kecocokan dulu, lalu loker yang lebih baru diberi nilai tambah
       setS("cocok", "jalan");
-      const peringkat = lengkapiKecocokan(rankJobs(semua, teks, 60, kat))
+      const peringkat = lengkapiKecocokan(rankJobs(semua, teks, 150, kat))
         .map((j) => {
           const h = hariLalu(j.tanggal);
           const bonus = h == null ? 0 : h <= 1 ? 8 : h <= 3 ? 5 : h <= 7 ? 2 : 0;
           return { ...j, nilaiAkhir: (j.persen || 0) + bonus + (j.prioritas ? 4 : 0) };
         })
         .sort((a, b) => b.nilaiAkhir - a.nilaiAkhir);
-      const dipilih = [];
-      const pt = new Set();
+      // Loker yang dipasang langsung oleh perusahaan dan cukup cocok
+      // ditaruh paling atas (maks. 2), sama seperti di halaman pencarian.
+      const dipilih = peringkat
+        .filter((j) => j.prioritas && (j.persen || 0) >= PERSEN_MIN_PRIORITAS)
+        .slice(0, MAKS_PRIORITAS_ATAS);
+      const pt = new Set(dipilih.map((j) => String(j.perusahaan).toLowerCase()));
       for (const j of peringkat) {
+        if (dipilih.includes(j)) continue;
         const k = String(j.perusahaan).toLowerCase();
         if (pt.has(k) && peringkat.length > JUMLAH_HASIL * 2) continue; // variasi perusahaan
         pt.add(k);
