@@ -34,7 +34,7 @@
 //
 // Kiriman harian ke grup (lihat harian.ts):
 //   /idtopik                  admin: ID grup & topik tempat perintah diketik
-//   /kirimharian              admin: kirim 5 loker + 5 freelance sekarang
+//   /kirimharian              admin: kirim 15 loker + 10 freelance sekarang
 //   Otomatis setiap pagi lewat pg_cron (header x-workly-jadwal).
 //
 // Di grup, bot hanya menanggapi perintah (bukan obrolan biasa) dan
@@ -135,7 +135,7 @@ function barisLoker(r, opsi = {}) {
   return `<b>${esc(posisi)}</b>${label}\n🏢 ${esc(pt)}${lokasi ? ` · 📍 ${esc(lokasi)}` : ""}${tgl ? ` · 🕒 ${tgl}` : ""}\n<a href="${url}">Lihat & lamar →</a>`;
 }
 
-/** 5 loker + 5 freelance ke grup. Mengembalikan ringkasan untuk log / admin. */
+/** 15 loker + 10 freelance ke grup. Mengembalikan ringkasan untuk log / admin. */
 /**
  * Cadangan bila /api/loker tidak bisa diakses: ambil loker terbaru langsung
  * dari tabel loker DB1 dengan service role. Hanya untuk bagian loker umum
@@ -178,6 +178,7 @@ async function kirimHarian() {
   const bagian = [
     {
       jenis: "loker",
+      jumlah: H.JUMLAH_LOKER,
       filter: {},
       topik: H.TOPIK_LOKER(),
       judul: `💼 <b>Loker pilihan hari ini</b>\n${tgl}`,
@@ -185,6 +186,7 @@ async function kirimHarian() {
     },
     {
       jenis: "freelance",
+      jumlah: H.JUMLAH_FREELANCE,
       filter: { db: "db2", tipe: "freelance" },
       topik: H.TOPIK_FREELANCE(),
       judul: `🧑‍💻 <b>Freelance pilihan hari ini</b>\n${tgl}`,
@@ -196,37 +198,48 @@ async function kirimHarian() {
     try {
       let rows;
       try {
-        rows = await H.pilihLoker(cariLoker, b.filter, { freelance: b.jenis === "freelance" });
+        rows = await H.pilihLoker(cariLoker, b.filter, { freelance: b.jenis === "freelance", jumlah: b.jumlah });
       } catch (e) {
         if (b.jenis !== "loker") throw e;
         // API situs gagal: loker umum tetap dikirim langsung dari database
         hasil.push(`loker: API situs gagal (${e?.message}); memakai database langsung`);
-        rows = await H.pilihLoker(cariLokerLangsung, {}, { freelance: false });
+        rows = await H.pilihLoker(cariLokerLangsung, {}, { freelance: false, jumlah: b.jumlah });
       }
       if (!rows.length) {
         hasil.push(`${b.jenis}: tidak ada loker baru`);
         continue;
       }
-      const daftar = rows.map((r, i) => `${i + 1}. ${barisLoker(r, { tanpaTanggal: b.tanpaTanggal })}`).join("\n\n");
-      const res = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: grup,
-          ...(b.topik ? { message_thread_id: b.topik } : {}),
-          parse_mode: "HTML",
-          disable_web_page_preview: true,
-          text: `${b.judul}\n\n${daftar}\n\nCari loker lain langsung di bot: ketik posisi yang kamu cari.`,
-          reply_markup: { inline_keyboard: [[b.tombol]] },
-        }),
-      });
-      const j = await res.json().catch(() => ({}));
-      if (!j.ok) {
-        hasil.push(`${b.jenis}: Telegram menolak (${j.description || res.status})`);
-        continue;
+      // Dipecah per 5 loker supaya tidak melewati batas 4.096 karakter Telegram.
+      // Judul di pesan pertama, tombol dan ajakan di pesan terakhir.
+      const potongan = [];
+      for (let i = 0; i < rows.length; i += H.PER_PESAN) potongan.push(rows.slice(i, i + H.PER_PESAN));
+      let terkirim = [];
+      let ditolak = "";
+      for (let k = 0; k < potongan.length; k++) {
+        const awal = k * H.PER_PESAN;
+        const daftar = potongan[k].map((r, i) => `${awal + i + 1}. ${barisLoker(r, { tanpaTanggal: b.tanpaTanggal })}`).join("\n\n");
+        const akhir = k === potongan.length - 1;
+        const res = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: grup,
+            ...(b.topik ? { message_thread_id: b.topik } : {}),
+            parse_mode: "HTML",
+            disable_web_page_preview: true,
+            text: `${k === 0 ? `${b.judul}\n\n` : ""}${daftar}${akhir ? "\n\nCari loker lain langsung di bot: ketik posisi yang kamu cari." : ""}`,
+            ...(akhir ? { reply_markup: { inline_keyboard: [[b.tombol]] } } : {}),
+          }),
+        });
+        const j = await res.json().catch(() => ({}));
+        if (!j.ok) {
+          ditolak = j.description || String(res.status);
+          break;
+        }
+        terkirim = terkirim.concat(potongan[k]);
       }
-      await H.catatTerkirim(rows, b.jenis);
-      hasil.push(`${b.jenis}: ${rows.length} terkirim`);
+      await H.catatTerkirim(terkirim, b.jenis);
+      hasil.push(ditolak ? `${b.jenis}: ${terkirim.length} terkirim, lalu Telegram menolak (${ditolak})` : `${b.jenis}: ${terkirim.length} terkirim`);
     } catch (e) {
       hasil.push(`${b.jenis}: gagal (${e?.message})`);
     }

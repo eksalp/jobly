@@ -1,5 +1,5 @@
 // @ts-nocheck
-// Kiriman loker harian ke grup Telegram: 5 loker + 5 loker freelance.
+// Kiriman loker harian ke grup Telegram: 15 loker + 10 loker freelance.
 //
 // Dipicu pg_cron setiap pagi (supabase/sql/24_loker_harian.sql) dengan
 // header x-workly-jadwal = secret KUNCI_JADWAL, atau manual oleh admin
@@ -16,7 +16,10 @@ const URL_DB = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, "");
 const KUNCI = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const kepala = () => (KUNCI.startsWith("sb_") ? { apikey: KUNCI } : { apikey: KUNCI, Authorization: `Bearer ${KUNCI}` });
 
-export const JUMLAH = 5;
+export const JUMLAH_LOKER = 15;
+export const JUMLAH_FREELANCE = 10;
+/** Loker per pesan: pesan Telegram dibatasi 4.096 karakter. */
+export const PER_PESAN = 5;
 export const GRUP = () => (Deno.env.get("TELEGRAM_GRUP_ID") ?? "").trim();
 const topik = (nama) => {
   const v = Number((Deno.env.get(nama) ?? "").trim());
@@ -49,15 +52,16 @@ export async function catatTerkirim(rows, jenis) {
 
 /**
  * Pilih loker yang belum pernah dikirim. Satu perusahaan maksimal satu
- * loker per kiriman supaya bervariasi. Membuka sampai 4 halaman API.
+ * loker per kiriman supaya bervariasi. Membuka sampai 6 halaman API.
  * @param cari fungsi (filter, kursor) → { rows, kursor } (cariLoker milik bot)
  */
-export async function pilihLoker(cari, filter, { freelance }) {
+export async function pilihLoker(cari, filter, { freelance, jumlah = JUMLAH_LOKER }) {
+  const JUMLAH = jumlah;
   const terpilih = [];
   const cadangan = []; // perusahaan yang sudah terwakili, dipakai bila kurang
   const perusahaan = new Set();
   let kursor = "";
-  for (let hal = 0; hal < 4 && terpilih.length < JUMLAH; hal++) {
+  for (let hal = 0; hal < 6 && terpilih.length < JUMLAH; hal++) {
     const d = await cari(filter, kursor, 48);
     const rows = (d.rows || []).filter((r) => urlLoker(r) && (freelance ? true : !tipeFreelance(r)));
     const sudah = await sudahTerkirim(rows.map(urlLoker));
