@@ -287,6 +287,56 @@ async function kirimHasil(chatId, f, kursor = "", total = null) {
   });
 }
 
+/** Perintah per bidang → slug bidang di situs (src/data/bidang.js). */
+const BIDANG_BOT = [
+  { slug: "marketing", nama: "Marketing", perintah: ["marketing", "pemasaran"] },
+  { slug: "keuangan", nama: "Keuangan & Akuntansi", perintah: ["keuangan", "finance", "akuntansi", "accounting", "pajak"] },
+  { slug: "it", nama: "IT & Software", perintah: ["it", "programmer", "developer", "software"] },
+  { slug: "data", nama: "Data & AI", perintah: ["data", "ai"] },
+  { slug: "sales", nama: "Sales & BD", perintah: ["sales"] },
+  { slug: "admin", nama: "Admin & Sekretaris", perintah: ["admin", "sekretaris"] },
+  { slug: "hr", nama: "HR", perintah: ["hr", "hrd"] },
+  { slug: "desain", nama: "Desain & Kreatif", perintah: ["desain", "design", "kreatif"] },
+  { slug: "cs", nama: "Customer Service", perintah: ["cs", "customerservice"] },
+  { slug: "logistik", nama: "Operasional & Logistik", perintah: ["logistik", "gudang", "operasional"] },
+  { slug: "teknik", nama: "Teknik", perintah: ["teknik", "engineer", "engineering"] },
+  { slug: "kesehatan", nama: "Kesehatan", perintah: ["kesehatan", "perawat", "medis"] },
+  { slug: "pendidikan", nama: "Pendidikan", perintah: ["pendidikan", "guru"] },
+  { slug: "produk", nama: "Produk & Proyek", perintah: ["produk", "pm"] },
+  { slug: "hukum", nama: "Hukum & Kepatuhan", perintah: ["hukum", "legal"] },
+  { slug: "mt", nama: "MT & Fresh Graduate", perintah: ["mt", "freshgraduate", "fresh"] },
+];
+const PETA_BIDANG = new Map(BIDANG_BOT.flatMap((b) => b.perintah.map((p) => [`/${p}`, b])));
+const JUMLAH_BIDANG = 15;
+
+/**
+ * 15 loker terbaru satu bidang, dikirim di chat/topik yang sama dengan
+ * perintahnya. Dipecah per 5 loker karena batas 4.096 karakter per pesan.
+ */
+async function kirimBidang(chatId, b, sisaTeks = "") {
+  await tg("sendChatAction", { chat_id: chatId, action: "typing" });
+  const f = { bidang: b.slug, ...bacaPermintaan(sisaTeks) };
+  let rows = [];
+  try {
+    rows = (await cariLoker(f, "", JUMLAH_BIDANG)).rows || [];
+  } catch (e) {
+    console.error("bidang:", e?.message);
+    return kirim(chatId, "Maaf, data loker sedang tidak bisa dimuat. Coba lagi sebentar lagi ya.");
+  }
+  const linkSitus = `${SITUS}/loker?${new URLSearchParams(Object.fromEntries(Object.entries(f).filter(([, v]) => v)))}`;
+  if (!rows.length) {
+    return kirim(chatId, `Belum ada loker ${esc(b.nama)} yang cocok saat ini.`, {
+      reply_markup: { inline_keyboard: [[{ text: "Cari di situs", url: linkSitus }]] },
+    });
+  }
+  const judul = `💼 <b>${rows.length} loker ${esc(b.nama)} terbaru</b>${sisaTeks.trim() ? ` · ${esc(sisaTeks.trim())}` : ""}`;
+  for (let i = 0; i < rows.length; i += 5) {
+    const daftar = rows.slice(i, i + 5).map((r, k) => `${i + k + 1}. ${barisLoker(r)}`).join("\n\n");
+    const akhir = i + 5 >= rows.length;
+    await kirim(chatId, `${i === 0 ? `${judul}\n\n` : ""}${daftar}`, akhir ? { reply_markup: { inline_keyboard: [[{ text: `Lihat semua loker ${b.nama}`, url: linkSitus }]] } } : {});
+  }
+}
+
 const BANTUAN = `Halo! Aku bot <b>Workly</b> 👋
 Ketik saja loker yang kamu cari, contohnya:
 
@@ -299,6 +349,10 @@ Ketik saja loker yang kamu cari, contohnya:
 
 Perintah cepat:
 /remote · /freelance · /bumn · /magang · /terbaru · /urgent
+
+15 loker terbaru per bidang:
+/marketing · /keuangan · /it · /data · /sales · /admin · /hr · /desain · /cs · /logistik · /teknik · /kesehatan · /pendidikan · /produk · /hukum · /mt
+Bisa ditambah kota, misalnya <code>/marketing jakarta</code>
 
 Cari sertifikasi & pelatihan yang cocok:
 <code>/sertifikasi data analyst</code>
@@ -766,6 +820,8 @@ ${P.teksEmail(email, esc)}`);
       await kirimHasil(chatId, { tipe: "magang", ...bacaPermintaan(teks.slice(7)) });
     } else if (perintah === "/terbaru") {
       await kirimHasil(chatId, {});
+    } else if (PETA_BIDANG.has(perintah)) {
+      await kirimBidang(chatId, PETA_BIDANG.get(perintah), teks.split(/\s+/).slice(1).join(" "));
     } else if (teks.startsWith("/")) {
       if (!diGrup) await tg("sendMessage", { chat_id: chatId, parse_mode: "HTML", text: BANTUAN, disable_web_page_preview: true });
     } else {
