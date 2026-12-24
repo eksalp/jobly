@@ -1247,7 +1247,7 @@ export function LinkedInBuilderPanel({ setActive }) {
                     }}
                   >
                     {p.nama || (
-                      <span style={{ color: "rgba(0,0,0,0.3)" }}>
+                      <span style={{ color: "rgba(0,0,0,0.55)" }}>
                         {t("Nama lengkap", "Full name")}
                       </span>
                     )}
@@ -1261,7 +1261,7 @@ export function LinkedInBuilderPanel({ setActive }) {
                     }}
                   >
                     {p.headline || (
-                      <span style={{ color: "rgba(0,0,0,0.3)" }}>
+                      <span style={{ color: "rgba(0,0,0,0.55)" }}>
                         {t("Headline kamu muncul di sini (maks. 220 karakter)", "Your headline shows here (max. 220 characters)")}
                       </span>
                     )}
@@ -1397,7 +1397,7 @@ export function LinkedInBuilderPanel({ setActive }) {
                   <div
                     style={{
                       fontSize: 13.5,
-                      color: "rgba(0,0,0,0.3)",
+                      color: "rgba(0,0,0,0.55)",
                       lineHeight: 1.65,
                     }}
                   >
@@ -1575,7 +1575,7 @@ export function LinkedInBuilderPanel({ setActive }) {
                       }}
                     >
                       {e.role || (
-                        <span style={{ color: "rgba(0,0,0,0.3)" }}>{t("Posisi", "Position")}</span>
+                        <span style={{ color: "rgba(0,0,0,0.55)" }}>{t("Posisi", "Position")}</span>
                       )}
                     </div>
                     <div style={{ fontSize: 13, color: LI.text }}>
@@ -1832,11 +1832,13 @@ export function LinkedInBuilderPanel({ setActive }) {
                 onChange={(e) => setSkillBaru(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && tambahSkill()}
                 placeholder={t("Tambah keahlian, lalu Enter", "Add a skill, then press Enter")}
+                aria-label={t("Keahlian baru", "New skill")}
                 style={inputStyle}
               />
               <Button
                 variant="outline"
                 onClick={tambahSkill}
+                aria-label={t("Tambah keahlian", "Add skill")}
                 style={{ fontSize: 12, padding: "7px 12px", flexShrink: 0 }}
               >
                 <Plus size={12} />

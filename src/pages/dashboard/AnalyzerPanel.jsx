@@ -585,10 +585,10 @@ export function AnalyzerPanel({ setActive }) {
             marginBottom: 4,
           }}
         >
-          {t("Upload atau paste CV / profil LinkedIn", "Upload or paste your CV / LinkedIn profile")}
+          {t("Unggah atau tempel CV / profil LinkedIn", "Upload or paste your CV / LinkedIn profile")}
         </div>
         <div style={{ fontSize: 13, color: T.inkSoft, marginBottom: 14 }}>
-          {t("Langsung ketahuan arah kariermu dan loker yang cocok.", "See your career direction and matching jobs right away.")}
+          {t("Lihat arah kariermu dan loker yang cocok dalam sekali analisis.", "See your career direction and matching jobs right away.")}
         </div>
 
         {/* Toggle: ini CV atau salinan LinkedIn? */}

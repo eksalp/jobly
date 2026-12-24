@@ -298,7 +298,7 @@ export function SectionBerulang({
                   style={{ fontSize: 14.5, fontWeight: 600, color: LI.text }}
                 >
                   {judul || (
-                    <span style={{ color: "rgba(0,0,0,0.3)" }}>
+                    <span style={{ color: "rgba(0,0,0,0.55)" }}>
                       {t("Klik untuk mengisi", "Click to fill in")}
                     </span>
                   )}

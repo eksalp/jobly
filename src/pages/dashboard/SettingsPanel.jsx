@@ -34,6 +34,7 @@ export function SettingsField({ label, value, onChange, disabled }) {
         value={value}
         onChange={onChange}
         disabled={disabled}
+        aria-label={label}
         style={{
           width: "100%",
           border: `1px solid ${T.border}`,

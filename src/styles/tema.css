@@ -14,7 +14,7 @@
   color-scheme: light;
   --t-ink: #111b29;
   --t-ink-soft: #4a5567;
-  --t-ink-faint: #8792a3;
+  --t-ink-faint: #5f6b7e;
   --t-accent: #0b3c6e;
   --t-accent-soft: #eaf1fa;
   --t-brand: #14549a;
@@ -34,7 +34,7 @@
   --t-warn-bg: #fff8e6;
   --t-ok: #0f7b4f;
   --t-ok-bg: #e8f5ee;
-  --t-muted: #8891a8;
+  --t-muted: #5f6b7e;
   --t-placeholder: #9aa4b4;
 }
 
@@ -102,7 +102,7 @@ html[data-tema="gelap"] .pb .kertas-terang {
   color-scheme: light;
   --t-ink: #111b29;
   --t-ink-soft: #4a5567;
-  --t-ink-faint: #8792a3;
+  --t-ink-faint: #5f6b7e;
   --t-accent: #0b3c6e;
   --t-accent-soft: #eaf1fa;
   --t-brand: #14549a;

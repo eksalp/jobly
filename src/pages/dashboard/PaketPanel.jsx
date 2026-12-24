@@ -519,7 +519,7 @@ export function PaketPanel() {
                       style={{ flexShrink: 0, marginTop: 3 }}
                     />
                     <span
-                      style={{ textDecoration: "line-through", opacity: 0.75 }}
+                      style={{ textDecoration: "line-through", opacity: 0.9 }}
                     >
                       {f}
                     </span>
