@@ -95,6 +95,9 @@ function waktu(iso) {
 }
 
 async function cariLoker(f, kursor, n = PER_HALAMAN) {
+  // Kerja freelance tersimpan di DB2; pencarian "freelance desain" dan
+  // halaman berikutnya ikut diarahkan ke sana.
+  if (f.tipe === "freelance" && !f.db) f = { ...f, db: "db2" };
   const p = new URLSearchParams({ aksi: "daftar", n: String(n) });
   Object.entries(f).forEach(([k, v]) => v && p.set(k, v));
   if (kursor) p.set("c", kursor);
@@ -306,6 +309,8 @@ const BIDANG_BOT = [
   { slug: "hukum", nama: "Hukum & Kepatuhan", perintah: ["hukum", "legal"] },
   { slug: "mt", nama: "MT & Fresh Graduate", perintah: ["mt", "freshgraduate", "fresh"] },
 ];
+/** /freelance: 15 kerja freelance dari DB2 (khusus baris bertipe freelance). */
+const FREELANCE_BOT = { nama: "freelance", filter: { db: "db2", tipe: "freelance" }, link: `${SITUS}/freelance`, tanpaTanggal: true };
 const PETA_BIDANG = new Map(BIDANG_BOT.flatMap((b) => b.perintah.map((p) => [`/${p}`, b])));
 const JUMLAH_BIDANG = 15;
 
@@ -315,7 +320,7 @@ const JUMLAH_BIDANG = 15;
  */
 async function kirimBidang(chatId, b, sisaTeks = "") {
   await tg("sendChatAction", { chat_id: chatId, action: "typing" });
-  const f = { bidang: b.slug, ...bacaPermintaan(sisaTeks) };
+  const f = { ...(b.filter || { bidang: b.slug }), ...bacaPermintaan(sisaTeks) };
   let rows = [];
   try {
     rows = (await cariLoker(f, "", JUMLAH_BIDANG)).rows || [];
@@ -323,7 +328,7 @@ async function kirimBidang(chatId, b, sisaTeks = "") {
     console.error("bidang:", e?.message);
     return kirim(chatId, "Maaf, data loker sedang tidak bisa dimuat. Coba lagi sebentar lagi ya.");
   }
-  const linkSitus = `${SITUS}/loker?${new URLSearchParams(Object.fromEntries(Object.entries(f).filter(([, v]) => v)))}`;
+  const linkSitus = b.link || `${SITUS}/loker?${new URLSearchParams(Object.fromEntries(Object.entries(f).filter(([, v]) => v)))}`;
   if (!rows.length) {
     return kirim(chatId, `Belum ada loker ${esc(b.nama)} yang cocok saat ini.`, {
       reply_markup: { inline_keyboard: [[{ text: "Cari di situs", url: linkSitus }]] },
@@ -331,7 +336,7 @@ async function kirimBidang(chatId, b, sisaTeks = "") {
   }
   const judul = `💼 <b>${rows.length} loker ${esc(b.nama)} terbaru</b>${sisaTeks.trim() ? ` · ${esc(sisaTeks.trim())}` : ""}`;
   for (let i = 0; i < rows.length; i += 5) {
-    const daftar = rows.slice(i, i + 5).map((r, k) => `${i + k + 1}. ${barisLoker(r)}`).join("\n\n");
+    const daftar = rows.slice(i, i + 5).map((r, k) => `${i + k + 1}. ${barisLoker(r, { tanpaTanggal: b.tanpaTanggal })}`).join("\n\n");
     const akhir = i + 5 >= rows.length;
     await kirim(chatId, `${i === 0 ? `${judul}\n\n` : ""}${daftar}`, akhir ? { reply_markup: { inline_keyboard: [[{ text: `Lihat semua loker ${b.nama}`, url: linkSitus }]] } } : {});
   }
@@ -353,6 +358,7 @@ Perintah cepat:
 15 loker terbaru per bidang:
 /marketing · /keuangan · /it · /data · /sales · /admin · /hr · /desain · /cs · /logistik · /teknik · /kesehatan · /pendidikan · /produk · /hukum · /mt
 Bisa ditambah kota, misalnya <code>/marketing jakarta</code>
+/freelance juga mengirim 15 kerja freelance sekaligus
 
 Cari sertifikasi & pelatihan yang cocok:
 <code>/sertifikasi data analyst</code>
@@ -813,7 +819,7 @@ ${P.teksEmail(email, esc)}`);
     } else if (perintah === "/remote") {
       await kirimHasil(chatId, { lokasi: "remote", ...bacaPermintaan(teks.slice(7)) });
     } else if (perintah === "/freelance") {
-      await kirimHasil(chatId, { tipe: "freelance", ...bacaPermintaan(teks.slice(10)) });
+      await kirimBidang(chatId, FREELANCE_BOT, teks.split(/\s+/).slice(1).join(" "));
     } else if (perintah === "/bumn") {
       await kirimHasil(chatId, { bumn: "1", ...bacaPermintaan(teks.slice(5)) });
     } else if (perintah === "/magang") {
