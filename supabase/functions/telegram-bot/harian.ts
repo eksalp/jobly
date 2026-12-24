@@ -4,7 +4,9 @@
 // Dipicu pg_cron setiap pagi (supabase/sql/24_loker_harian.sql) dengan
 // header x-workly-jadwal = secret KUNCI_JADWAL, atau manual oleh admin
 // lewat /kirimharian. Loker yang sudah pernah dikirim (tabel kiriman_grup,
-// kunci job_url) tidak dikirim lagi.
+// kunci job_url) tidak dikirim lagi. Khusus freelance (dibuka sepanjang
+// waktu dan jumlahnya terbatas) dipakai giliran: yang belum pernah dikirim
+// didahulukan, kekurangannya diisi yang paling lama tidak dikirim.
 //
 // Secret:
 //   TELEGRAM_GRUP_ID               ID grup, misalnya -1001234567890 (cek: /idtopik)
@@ -31,21 +33,22 @@ export const TOPIK_FREELANCE = () => topik("TELEGRAM_GRUP_TOPIK_FREELANCE") ?? t
 const urlLoker = (r) => r.job_url || r.link || r.url || r.job_url_direct || "";
 const tipeFreelance = (r) => /freelance/i.test(`${r.employment_type || ""} ${r.tipe || ""}`);
 
-/** Kunci (job_url) yang sudah pernah dikirim dari daftar calon. */
+/** Kunci (job_url) yang sudah pernah dikirim → waktu terakhir dikirim. */
 async function sudahTerkirim(kunci) {
-  if (!kunci.length) return new Set();
+  if (!kunci.length) return new Map();
   const isi = kunci.map((k) => `"${k.replace(/"/g, '\\"')}"`).join(",");
-  const res = await fetch(`${URL_DB}/rest/v1/kiriman_grup?select=kunci&kunci=in.(${encodeURIComponent(isi)})`, { headers: kepala() });
+  const res = await fetch(`${URL_DB}/rest/v1/kiriman_grup?select=kunci,dikirim_at&kunci=in.(${encodeURIComponent(isi)})`, { headers: kepala() });
   if (!res.ok) throw new Error(`kiriman_grup ${res.status}: ${(await res.text()).slice(0, 120)}`);
-  return new Set((await res.json()).map((r) => r.kunci));
+  return new Map((await res.json()).map((r) => [r.kunci, r.dikirim_at]));
 }
 
 export async function catatTerkirim(rows, jenis) {
   if (!rows.length) return;
   const res = await fetch(`${URL_DB}/rest/v1/kiriman_grup?on_conflict=kunci`, {
     method: "POST",
-    headers: { ...kepala(), "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates" },
-    body: JSON.stringify(rows.map((r) => ({ kunci: urlLoker(r), jenis, judul: String(r.title || r.posisi || "").slice(0, 200) }))),
+    // merge: waktu kirim diperbarui supaya giliran freelance berputar
+    headers: { ...kepala(), "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
+    body: JSON.stringify(rows.map((r) => ({ kunci: urlLoker(r), jenis, judul: String(r.title || r.posisi || "").slice(0, 200), dikirim_at: new Date().toISOString() }))),
   });
   if (!res.ok) console.error(`harian: gagal mencatat kiriman ${res.status}: ${(await res.text()).slice(0, 120)}`);
 }
@@ -59,6 +62,7 @@ export async function pilihLoker(cari, filter, { freelance, jumlah = JUMLAH_LOKE
   const JUMLAH = jumlah;
   const terpilih = [];
   const cadangan = []; // perusahaan yang sudah terwakili, dipakai bila kurang
+  const pernah = []; // freelance yang sudah pernah dikirim: [baris, waktu]
   const perusahaan = new Set();
   let kursor = "";
   for (let hal = 0; hal < 6 && terpilih.length < JUMLAH; hal++) {
@@ -68,7 +72,10 @@ export async function pilihLoker(cari, filter, { freelance, jumlah = JUMLAH_LOKE
     for (const r of rows) {
       if (terpilih.length >= JUMLAH) break;
       const pt = String(r.company || r.perusahaan || "").toLowerCase().trim();
-      if (sudah.has(urlLoker(r))) continue;
+      if (sudah.has(urlLoker(r))) {
+        if (freelance) pernah.push([r, sudah.get(urlLoker(r)) || ""]);
+        continue;
+      }
       if (pt && perusahaan.has(pt)) {
         cadangan.push(r);
         continue;
@@ -79,7 +86,8 @@ export async function pilihLoker(cari, filter, { freelance, jumlah = JUMLAH_LOKE
     if (!d.kursor) break;
     kursor = d.kursor;
   }
-  return [...terpilih, ...cadangan].slice(0, JUMLAH);
+  const giliran = pernah.sort((a, b) => String(a[1]).localeCompare(String(b[1]))).map(([r]) => r);
+  return [...terpilih, ...cadangan, ...giliran].slice(0, JUMLAH);
 }
 
 export const tanggalHariIni = () =>
