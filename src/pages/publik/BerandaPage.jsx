@@ -16,6 +16,10 @@ import {
   History,
   Handshake,
   Landmark,
+  Linkedin,
+  Upload,
+  FileText,
+  Mail,
 } from "lucide-react";
 import { GridBidang } from "./BidangPage";
 import {
@@ -250,60 +254,153 @@ function MiniSuara() {
 
 /* ---------------------------------------------------------------- */
 
-/** Pintu masuk Autopilot Lamar di hero: tempel link LinkedIn atau unggah CV. */
-function AutopilotBeranda() {
+/** Hero: tempel link LinkedIn atau unggah/seret CV, langsung ke Autopilot. */
+function AutopilotHero() {
+  const [mode, setMode] = React.useState("cv"); // cv | linkedin
   const [li, setLi] = React.useState("");
   const [galat, setGalat] = React.useState("");
+  const [seret, setSeret] = React.useState(false);
   const fileRef = React.useRef(null);
-  const kirim = (e) => {
+  const pakai = (f) => {
+    if (!f) return;
+    titipCv(f);
+    keHalaman("/mulai");
+  };
+  const kirimLi = (e) => {
     e.preventDefault();
     const l = rapikanLinkedin(li);
     if (!l) return setGalat(t("Tempel link profil LinkedIn, contohnya linkedin.com/in/namamu", "Paste a LinkedIn profile link, e.g. linkedin.com/in/yourname"));
     keHalaman(`/${l}`);
   };
   return (
-    <div className="pb-ap-beranda">
-      <div className="kepala">
-        <span className="ikon">
-          <Wand2 size={16} />
-        </span>
-        <div>
-          <b>{t("Atau biarkan Workly yang mencarikan", "Or let Workly do the searching")}</b>
-          <span>{t("Workly membaca CV-mu, memilih loker terbaru yang paling cocok, lalu menuliskan email untuk perekrutnya.", "Workly reads your CV, picks the newest best-matched jobs, and writes the email to the recruiter.")}</span>
-        </div>
-        <span className="baru">{t("Baru", "New")}</span>
+    <div className="pb-hero-ap-kartu">
+      <div className="tab" role="tablist">
+        <button type="button" role="tab" aria-selected={mode === "cv"} className={mode === "cv" ? "on" : ""} onClick={() => setMode("cv")}>
+          <FileText size={15} /> {t("Unggah CV", "Upload CV")}
+        </button>
+        <button type="button" role="tab" aria-selected={mode === "linkedin"} className={mode === "linkedin" ? "on" : ""} onClick={() => setMode("linkedin")}>
+          <Linkedin size={15} /> {t("Pakai LinkedIn", "Use LinkedIn")}
+        </button>
       </div>
-      <form onSubmit={kirim}>
-        <input
-          value={li}
-          onChange={(e) => {
-            setLi(e.target.value);
-            setGalat("");
+
+      {mode === "cv" ? (
+        <div
+          className={`seret ${seret ? "aktif" : ""}`}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setSeret(true);
           }}
-          placeholder={t("Tempel link profil LinkedIn-mu", "Paste your LinkedIn profile link")}
-          aria-label="LinkedIn"
-        />
-        <button className="pb-btn pb-btn-primary">
-          {t("Mulai", "Start")} <ArrowRight size={15} />
-        </button>
-        <button type="button" className="pb-btn pb-btn-outline" onClick={() => fileRef.current?.click()}>
-          {t("Unggah CV", "Upload CV")}
-        </button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept=".pdf,.docx,.txt,.md"
-          hidden
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (!f) return;
-            titipCv(f);
-            keHalaman("/mulai");
+          onDragLeave={() => setSeret(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setSeret(false);
+            pakai(e.dataTransfer.files?.[0]);
           }}
-        />
-      </form>
-      {galat && <small className="galat">{galat}</small>}
+          onClick={() => fileRef.current?.click()}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && fileRef.current?.click()}
+        >
+          <span className="ikon">
+            <Upload size={20} />
+          </span>
+          <b>{t("Seret CV ke sini, atau klik untuk memilih", "Drag your CV here, or click to choose")}</b>
+          <span>{t("PDF atau DOCX · langsung dianalisis", "PDF or DOCX · analysed right away")}</span>
+          <input ref={fileRef} type="file" accept=".pdf,.docx,.txt,.md" hidden onChange={(e) => pakai(e.target.files?.[0])} />
+        </div>
+      ) : (
+        <div className="li">
+          <form onSubmit={kirimLi}>
+            <input
+              value={li}
+              onChange={(e) => {
+                setLi(e.target.value);
+                setGalat("");
+              }}
+              placeholder="linkedin.com/in/namamu"
+              aria-label={t("Link profil LinkedIn", "LinkedIn profile link")}
+            />
+            <button className="pb-btn pb-btn-primary">
+              {t("Mulai", "Start")} <ArrowRight size={15} />
+            </button>
+          </form>
+          <ol className="panduan">
+            <li>
+              <b>1</b>
+              <span>{t("Buka profil LinkedIn-mu", "Open your LinkedIn profile")}</span>
+            </li>
+            <li>
+              <b>2</b>
+              <span>{t("Klik “Lainnya” → “Simpan ke PDF”", "Click “More” → “Save to PDF”")}</span>
+            </li>
+            <li>
+              <b>3</b>
+              <span>{t("Unggah PDF-nya di sini", "Upload the PDF here")}</span>
+            </li>
+          </ol>
+          <button type="button" className="pb-btn pb-btn-outline unggah-li" onClick={() => fileRef.current?.click()}>
+            <Upload size={15} /> {t("Sudah punya PDF LinkedIn? Unggah", "Already have the LinkedIn PDF? Upload")}
+          </button>
+          <input ref={fileRef} type="file" accept=".pdf" hidden onChange={(e) => pakai(e.target.files?.[0])} />
+          {galat && <small className="galat">{galat}</small>}
+        </div>
+      )}
+      <a className="tanpa-cv" {...tautan("/mulai")}>
+        {t("Belum punya CV? Jawab 4 pertanyaan singkat", "No CV yet? Answer 4 quick questions")} <ArrowRight size={13} />
+      </a>
     </div>
+  );
+}
+
+/** Pratinjau hasil Autopilot (data contoh) di sisi kanan hero. */
+function ContohHasil() {
+  const langkah = [
+    t("CV terbaca · 412 kata", "CV read · 412 words"),
+    t("14 keahlian dikenali", "14 skills identified"),
+    t("2.340 loker relevan dipindai", "2,340 relevant jobs scanned"),
+    t("8 loker paling cocok", "8 best-matched jobs"),
+  ];
+  return (
+    <aside className="pb-contoh" aria-label={t("Contoh hasil Autopilot", "Sample Autopilot result")}>
+      <span className="pita">{t("Contoh hasil", "Sample result")}</span>
+      <ul className="langkah">
+        {langkah.map((l, i) => (
+          <li key={l} style={{ "--i": i }}>
+            <span>
+              <Check size={12} />
+            </span>
+            {l}
+          </li>
+        ))}
+      </ul>
+      <div className="kartu">
+        <span className="logo">SL</span>
+        <div>
+          <b>Staff Accounting</b>
+          <small>PT Sentosa Logistik · Surabaya</small>
+          <em>{t("Tayang hari ini", "Posted today")}</em>
+        </div>
+        <span className="cincin" style={{ "--p": 92 }}>
+          <b>92%</b>
+        </span>
+      </div>
+      <div className="email">
+        <small>
+          <Mail size={12} /> {t("Draf email untuk perekrut", "Draft email to the recruiter")}
+        </small>
+        <b>{t("Lamaran Staff Accounting - Rina Putri", "Application: Staff Accountant - Rina Putri")}</b>
+        <p>
+          {t(
+            "Halo Tim Rekrutmen PT Sentosa Logistik, saya Rina, staff accounting dengan pengalaman 4 tahun menyusun laporan keuangan dan pelaporan PPN…",
+            "Hi Sentosa Logistik team, I'm Rina, a staff accountant with 4 years of experience in financial reporting and VAT filing…",
+          )}
+        </p>
+        <div className="tombol">
+          <span>{t("Salin", "Copy")}</span>
+          <span>{t("Buka di Gmail", "Open in Gmail")}</span>
+        </div>
+      </div>
+    </aside>
   );
 }
 
@@ -374,17 +471,47 @@ export function BerandaPage() {
 
   return (
     <PublicLayout aktif="/">
-      {/* ======================================================= hero */}
-      <section className="pb-wrap pb-hero">
+      {/* ======================================================= hero: Autopilot */}
+      <section className="pb-wrap pb-hero pb-hero-ap">
         <div>
+          <span className="pb-hero-ap-label">
+            <Wand2 size={14} /> {t("Autopilot Lamar", "Apply Autopilot")}
+            <b>{t("Baru", "New")}</b>
+          </span>
           <h1>
-            {t("In this economy, cari kerja itu susah.", "In this economy, job hunting is hard.")}{" "}
-            <span>{t("Biarkan Workly mencarikan ribuan loker untukmu.", "Let Workly find thousands of jobs for you.")}</span>
+            {t("Tempel CV atau LinkedIn-mu.", "Drop your CV or LinkedIn.")} <span>{t("Workly yang carikan loker dan menulis email lamarannya.", "Workly finds the jobs and writes the emails.")}</span>
           </h1>
           <p className="pb-lede">
             {t(
-              "Setiap hari Workly mengumpulkan lowongan dari situs karier perusahaan, BUMN, LinkedIn, dan Indeed. Kamu cukup cari di satu tempat, cek gajinya, lalu lamar langsung ke sumbernya.",
-              "Every day Workly collects openings from company career sites, state-owned enterprises, LinkedIn, and Indeed. Search in one place, check the pay, then apply directly at the source.",
+              `Dalam hitungan detik, Workly membaca CV atau profil LinkedIn-mu, memilih loker terbaru yang paling cocok dari ${total ? total.toLocaleString("id-ID") : "puluhan ribu"} lowongan, lalu menyiapkan email singkat untuk perekrutnya.`,
+              `In seconds, Workly reads your CV or LinkedIn profile, picks the newest best-matched jobs out of ${total ? total.toLocaleString("en-US") : "tens of thousands of"} openings, and drafts a short email to the recruiter.`,
+            )}
+          </p>
+          <AutopilotHero />
+          <ul className="pb-hero-ap-jaminan">
+            <li>
+              <Check size={14} /> {t("Gratis, tanpa daftar", "Free, no sign-up")}
+            </li>
+            <li>
+              <Check size={14} /> {t("CV dibaca di perangkatmu, tidak disimpan", "Your CV is read on your device, not stored")}
+            </li>
+            <li>
+              <Check size={14} /> {t("Hasil dalam ±15 detik", "Results in about 15 seconds")}
+            </li>
+          </ul>
+        </div>
+        <ContohHasil />
+      </section>
+
+      {/* ============================================ cari sendiri + hari ini */}
+      <section className="pb-wrap pb-hero pb-hero-cari">
+        <div>
+          <span className="pb-label">{t("Atau cari sendiri", "Or search yourself")}</span>
+          <h2>{t("Semua loker di satu tempat, diperbarui setiap hari", "Every job in one place, updated daily")}</h2>
+          <p className="pb-lede">
+            {t(
+              "Workly mengumpulkan lowongan dari situs karier perusahaan, BUMN, LinkedIn, dan Indeed. Cari di satu tempat, cek gajinya, lalu lamar langsung ke sumbernya.",
+              "Workly collects openings from company career sites, state-owned enterprises, LinkedIn, and Indeed. Search in one place, check the pay, then apply at the source.",
             )}
           </p>
 
@@ -416,8 +543,6 @@ export function BerandaPage() {
               {t("Cari loker", "Find jobs")}
             </button>
           </form>
-
-          <AutopilotBeranda />
 
           <div className="pb-popular">
             <span>{t("Populer:", "Popular:")}</span>
