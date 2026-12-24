@@ -481,7 +481,7 @@ export function PindahKarierPanel({ setActive }) {
         <input
           value={tujuan}
           onChange={(e) => setTujuan(e.target.value)}
-          placeholder={t("Atau tulis sendiri, misal: UX Researcher, Product Manager...", "Or type your own, e.g. UX Researcher, Product Manager...")}
+          placeholder={t("Atau tulis sendiri, misal: UX Researcher, Product Manager…", "Or type your own, e.g. UX Researcher, Product Manager…")}
           style={{
             width: "100%",
             border: `1px solid ${T.border}`,
@@ -524,7 +524,7 @@ export function PindahKarierPanel({ setActive }) {
                 size={15}
                 style={{ animation: "spin 1s linear infinite" }}
               />{" "}
-              {t("Mengambil hasil sebelumnya...", "Fetching the previous result...")}
+              {t("Mengambil hasil sebelumnya…", "Fetching the previous result…")}
             </>
           ) : loading ? (
             <>
@@ -532,7 +532,7 @@ export function PindahKarierPanel({ setActive }) {
                 size={15}
                 style={{ animation: "spin 1s linear infinite" }}
               />{" "}
-              {t("Menilai kelayakan, bisa sampai 1 menit...", "Assessing feasibility, may take up to 1 minute...")}
+              {t("Menilai kelayakan, bisa sampai 1 menit…", "Assessing feasibility, may take up to 1 minute…")}
             </>
           ) : langganan.sisaPindah <= 0 ? (
             <>{t("Kuota Pindah Karier habis", "Career Switch quota used up")}</>

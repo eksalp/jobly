@@ -878,7 +878,7 @@ Kamu adalah pewawancaranya. Jangan keluar dari peran itu.${
                     size={15}
                     style={{ animation: "spin 1s linear infinite" }}
                   />{" "}
-                  {t("Menyambungkan...", "Connecting...")}
+                  {t("Menyambungkan…", "Connecting…")}
                 </>
               ) : (
                 <>
@@ -945,7 +945,7 @@ Kamu adalah pewawancaranya. Jangan keluar dari peran itu.${
                 </div>
                 <div style={{ fontSize: 11, color: T.inkFaint, marginTop: 2 }}>
                   {kategori.namaPendek}
-                  {live.terhubung ? t(" · tersambung", "· connected") : t(" · menyambungkan...", "· connecting...")}
+                  {live.terhubung ? t(" · tersambung", "· connected") : t(" · menyambungkan…", "· connecting…")}
                 </div>
               </div>
               <span
@@ -1113,7 +1113,7 @@ Kamu adalah pewawancaranya. Jangan keluar dari peran itu.${
               style={{ animation: "spin 1s linear infinite", marginBottom: 12 }}
             />
             <div style={{ fontSize: 13.5, color: T.inkSoft }}>
-              {t("Menilai wawancaramu...", "Scoring your interview...")}
+              {t("Menilai wawancaramu…", "Scoring your interview…")}
             </div>
           </Glass>
         ) : hasil ? (

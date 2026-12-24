@@ -149,7 +149,7 @@ export function PaketPanel() {
       window.snap.pay(data.snapToken, {
         onSuccess: async () => {
           setProses(null);
-          setSukses(t("Pembayaran berhasil! Mengaktifkan paketmu...", "Payment successful! Activating your plan..."));
+          setSukses(t("Pembayaran berhasil! Mengaktifkan paketmu…", "Payment successful! Activating your plan…"));
 
           // Webhook Midtrans mengaktifkan langganan di server, dan waktu
           // tibanya tidak pasti — kadang instan, kadang beberapa detik.
@@ -556,7 +556,7 @@ export function PaketPanel() {
                         size={14}
                         style={{ animation: "spin 1s linear infinite" }}
                       />{" "}
-                      {t("Memproses...", "Processing...")}
+                      {t("Memproses…", "Processing…")}
                     </>
                   ) : iniPaketAktif ? (
                     <>

@@ -106,16 +106,16 @@ const LABELS = {
     phCompany: "PT Pelindo Solusi Digital",
     phStart: "Jan 2023",
     phEnd: "Sekarang",
-    phDesc: "Tanggung jawab dan pencapaian utama...",
+    phDesc: "Tanggung jawab dan pencapaian utama…",
     phOrgRole: "Ketua Divisi Keuangan",
     phOrgName: "BEM Fakultas Ekonomi",
-    phOrgDesc: "Kontribusi dan program yang dijalankan...",
+    phOrgDesc: "Kontribusi dan program yang dijalankan…",
     phVolRole: "Volunteer Pengajar",
     phVolOrg: "Yayasan Cinta Anak Bangsa",
-    phVolDesc: "Kegiatan volunteer dan dampak yang dihasilkan...",
+    phVolDesc: "Kegiatan volunteer dan dampak yang dihasilkan…",
     phSchool: "Universitas Indonesia",
     phDegree: "S1 Akuntansi",
-    phEduDesc: "Kegiatan, pencapaian, atau mata kuliah relevan...",
+    phEduDesc: "Kegiatan, pencapaian, atau mata kuliah relevan…",
     phAwardTitle: "Juara 1 Olimpiade Akuntansi",
     phAwardYear: "2020",
     phAwardIssuer: "Ikatan Akuntan Indonesia",
@@ -124,12 +124,12 @@ const LABELS = {
     phCertYear: "2022",
     phCertLicense: "UC-XXXXXXXXXX",
     phSummary:
-      "Ceritakan dirimu secara singkat: pengalaman, keahlian utama, dan tujuan karier...",
-    skillPlaceholder: "Tambah skill, lalu Enter...",
+      "Ceritakan dirimu secara singkat: pengalaman, keahlian utama, dan tujuan karier…",
+    skillPlaceholder: "Tambah skill, lalu Enter…",
     previewLabel: "Preview CV",
     pdfSubtitle: "Hasil PDF ukuran A4 penuh",
     downloadBtn: "Unduh PDF",
-    generatingBtn: "Membuat PDF...",
+    generatingBtn: "Membuat PDF…",
     stillHere: "Masih berlangsung",
   },
   EN: {
@@ -180,16 +180,16 @@ const LABELS = {
     phCompany: "PT Pelindo Solusi Digital",
     phStart: "Jan 2023",
     phEnd: "Present",
-    phDesc: "Key responsibilities and achievements...",
+    phDesc: "Key responsibilities and achievements…",
     phOrgRole: "Head of Finance Division",
     phOrgName: "Student Executive Board",
-    phOrgDesc: "Contributions and programs led...",
+    phOrgDesc: "Contributions and programs led…",
     phVolRole: "Teaching Volunteer",
     phVolOrg: "Cinta Anak Bangsa Foundation",
-    phVolDesc: "Volunteer activities and impact created...",
+    phVolDesc: "Volunteer activities and impact created…",
     phSchool: "Universitas Indonesia",
     phDegree: "B.Sc. Accounting",
-    phEduDesc: "Relevant activities, achievements, or coursework...",
+    phEduDesc: "Relevant activities, achievements, or coursework…",
     phAwardTitle: "1st Place Accounting Olympiad",
     phAwardYear: "2020",
     phAwardIssuer: "Indonesian Institute of Accountants",
@@ -198,12 +198,12 @@ const LABELS = {
     phCertYear: "2022",
     phCertLicense: "UC-XXXXXXXXXX",
     phSummary:
-      "Briefly describe yourself: your experience, key skills, and career goals...",
-    skillPlaceholder: "Add a skill, then press Enter...",
+      "Briefly describe yourself: your experience, key skills, and career goals…",
+    skillPlaceholder: "Add a skill, then press Enter…",
     previewLabel: "CV Preview",
     pdfSubtitle: "PDF output is full A4 size",
     downloadBtn: "Download PDF",
-    generatingBtn: "Generating PDF...",
+    generatingBtn: "Generating PDF…",
     stillHere: "Currently ongoing",
   },
 };
@@ -1166,7 +1166,7 @@ function CertItem({ item, onChange, onDelete, L }) {
         label={L.certUrl}
         value={item.url}
         onChange={(e) => onChange({ ...item, url: e.target.value })}
-        placeholder="https://coursera.org/verify/..."
+        placeholder="https://coursera.org/verify/…"
       />
       <DeleteBtn onClick={onDelete} />
     </ItemWrap>
@@ -2861,7 +2861,7 @@ export function CVBuilderPanel({ setActive }) {
               tipKey="summary"
               value={data.summary}
               onChange={set("summary")}
-              placeholder="Ceritakan dirimu secara singkat: pengalaman, keahlian utama, dan tujuan karier..."
+              placeholder="Ceritakan dirimu secara singkat: pengalaman, keahlian utama, dan tujuan karier…"
               multiline
               rows={4}
             />
@@ -3119,7 +3119,7 @@ export function CVBuilderPanel({ setActive }) {
                       size={10}
                       style={{ animation: "spin 1s linear infinite" }}
                     />{" "}
-                    {lang === "ID" ? "Menyimpan..." : "Saving..."}
+                    {lang === "ID" ? "Menyimpan…" : "Saving…"}
                   </>
                 ) : saveMsg ? (
                   saveMsg

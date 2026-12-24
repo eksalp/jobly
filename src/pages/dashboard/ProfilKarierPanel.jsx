@@ -344,7 +344,7 @@ export function ProfilKarierPanel() {
           }}
         >
           <Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} />
-          {t("Memuat profil...", "Loading profile...")}
+          {t("Memuat profil…", "Loading profile…")}
         </div>
       ) : null}
       <Glass
@@ -481,7 +481,7 @@ export function ProfilKarierPanel() {
           <textarea
             value={draft.summary}
             onChange={(e) => setDraft({ ...draft, summary: e.target.value })}
-            placeholder={t("Deskripsikan dirimu secara singkat...", "Describe yourself briefly...")}
+            placeholder={t("Deskripsikan dirimu secara singkat…", "Describe yourself briefly…")}
             rows={4}
             style={{
               width: "100%",
@@ -575,7 +575,7 @@ export function ProfilKarierPanel() {
                 setNewSkill("");
               }
             }}
-            placeholder={t("Tambah skill, lalu Enter...", "Add a skill, then press Enter...")}
+            placeholder={t("Tambah skill, lalu Enter…", "Add a skill, then press Enter…")}
             style={{
               flex: "1 1 160px",
               minWidth: 0,
@@ -639,7 +639,7 @@ export function ProfilKarierPanel() {
                 size={11}
                 style={{ animation: "spin 1s linear infinite" }}
               />
-              {t("Menyimpan...", "Saving...")}
+              {t("Menyimpan…", "Saving…")}
             </div>
           )}
         </div>
@@ -662,7 +662,7 @@ export function ProfilKarierPanel() {
               size={14}
               style={{ animation: "spin 1s linear infinite" }}
             />
-            {t("Memuat pengalaman kerja...", "Loading work experience...")}
+            {t("Memuat pengalaman kerja…", "Loading work experience…")}
           </div>
         ) : (
           <>

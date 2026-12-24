@@ -276,7 +276,7 @@ function JobFinderApp() {
         }}
       >
         <Loader2 size={18} style={{ animation: "spin 1s linear infinite" }} />
-        {t("Memuat sesi...", "Loading session...")}
+        {t("Memuat sesi…", "Loading session…")}
         <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
       </div>
     );

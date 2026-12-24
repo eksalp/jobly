@@ -486,7 +486,7 @@ export function LatihanPage({ slug }) {
       <div className="pb-wrap pb-lt-wrap">
         {memuat ? (
           <div className="pb-lt-muat" aria-busy="true">
-            {t("Memuat latihan...", "Loading practice...")}
+            {t("Memuat latihan…", "Loading practice…")}
           </div>
         ) : (
           <>

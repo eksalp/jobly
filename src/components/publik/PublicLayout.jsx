@@ -1009,7 +1009,7 @@ export function SiteFooter({ mitra = false }) {
           </div>
           {kolom.map((k) => (
             <div className="pb-foot-col" key={k.judul}>
-              <h4>{k.judul}</h4>
+              <h2 className="pb-foot-judul">{k.judul}</h2>
               {k.tautan.map(([label, path]) => (
                 <a key={label} {...tautan(path)}>
                   {label}

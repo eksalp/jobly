@@ -20,7 +20,7 @@ export function OrbSuara({ keadaan, tingkat = 0, ukuran = 150 }) {
     diam: {
       warna: "#94A3B8",
       warna2: "#CBD5E1",
-      label: t("Bersiap...", "Getting ready..."),
+      label: t("Bersiap…", "Getting ready…"),
       Ikon: Mic,
     },
     mendengar: {

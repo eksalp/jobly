@@ -480,7 +480,7 @@ export function LatihanInterviewPanel() {
           <input
             value={cari}
             onChange={(e) => setCari(e.target.value)}
-            placeholder={t("Cari pertanyaan atau kata kunci...", "Search questions or keywords...")}
+            placeholder={t("Cari pertanyaan atau kata kunci…", "Search questions or keywords…")}
             style={{
               width: "100%",
               border: `1px solid ${T.border}`,

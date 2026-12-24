@@ -125,7 +125,7 @@ export function LamarPage({ nomor }) {
   if (status === "memuat") {
     isi = (
       <div className="pk-panel pk-tengah">
-        <Loader2 size={18} className="pk-putar" /> {t("Memuat lowongan...", "Loading job...")}
+        <Loader2 size={18} className="pk-putar" /> {t("Memuat lowongan…", "Loading job…")}
       </div>
     );
   } else if (status === "kosong" || !job) {
@@ -198,7 +198,7 @@ export function LamarPage({ nomor }) {
               </label>
               <label className="lebar">
                 <span>{t("LinkedIn atau portofolio", "LinkedIn or portfolio")}</span>
-                <input value={f.tautan} onChange={ubah("tautan")} placeholder="https://linkedin.com/in/..." />
+                <input value={f.tautan} onChange={ubah("tautan")} placeholder="https://linkedin.com/in/…" />
               </label>
               <label className="lebar">
                 <span>{t("CV (PDF, maks. 2 MB) *", "CV (PDF, max 2 MB) *")}</span>

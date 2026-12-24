@@ -963,7 +963,7 @@ export function LinkedInBuilderPanel({ setActive }) {
           </div>
           <div style={{ fontSize: 11.5, color: pesan ? T.teal : T.inkSoft }}>
             {saving
-              ? t("Menyimpan...", "Saving...")
+              ? t("Menyimpan…", "Saving…")
               : pesan ||
                 t("Klik bagian mana pun untuk melihat ukuran yang benar dan saran perbaikan.", "Click any section to see the right length and suggestions.")}
           </div>
@@ -1316,7 +1316,7 @@ export function LinkedInBuilderPanel({ setActive }) {
                   onChange={ubah("about")}
                   rows={11}
                   placeholder={
-                    t("Saya lulusan Manajemen dengan pengalaman di bidang keuangan, pajak, dan treasury...\n\nSelama bekerja, saya...\n\nSaat ini saya terbuka untuk...", "I'm a Management graduate with experience in finance, tax, and treasury... In my roles, I... I'm currently open to...")
+                    t("Saya lulusan Manajemen dengan pengalaman di bidang keuangan, pajak, dan treasury...\n\nSelama bekerja, saya...\n\nSaat ini saya terbuka untuk…", "I'm a Management graduate with experience in finance, tax, and treasury... In my roles, I... I'm currently open to…")
                   }
                   style={{
                     ...inputStyle,

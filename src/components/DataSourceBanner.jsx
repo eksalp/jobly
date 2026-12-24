@@ -24,7 +24,7 @@ export default function DataSourceBanner() {
         }}
       >
         <Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} />
-        {t("Menyiapkan daftar loker terbaru...", "Preparing the latest jobs...")}
+        {t("Menyiapkan daftar loker terbaru…", "Preparing the latest jobs…")}
       </div>
     );
   }

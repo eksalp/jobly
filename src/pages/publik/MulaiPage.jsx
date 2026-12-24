@@ -859,7 +859,7 @@ export function MulaiPage({ linkedin: linkedinAwal = "" }) {
                 }}
               >
                 <Link2 size={18} />
-                <input value={linkedin} onChange={(e) => setLinkedin(e.target.value)} placeholder={t("Tempel link profil LinkedIn-mu", "Paste your LinkedIn profile link")} aria-label="LinkedIn" />
+                <input value={linkedin} onChange={(e) => setLinkedin(e.target.value)} placeholder="linkedin.com/in/namamu" aria-label={t("Link profil LinkedIn", "LinkedIn profile link")} inputMode="url" autoComplete="url" spellCheck={false} />
                 <button className="pb-btn pb-btn-primary">
                   {t("Mulai", "Start")} <ArrowRight size={15} />
                 </button>

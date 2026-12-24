@@ -276,7 +276,7 @@ function KartuLamaran({ item, onPerbarui, onHapus }) {
             onChange={(e) => setCatatan(e.target.value)}
             onBlur={simpan}
             rows={3}
-            placeholder={t("Nama HR, pertanyaan interview, ekspektasi gaji...", "HR contact, interview questions, salary expectations...")}
+            placeholder={t("Nama HR, pertanyaan interview, ekspektasi gaji…", "HR contact, interview questions, salary expectations…")}
             style={{
               width: "100%",
               border: `1px solid ${T.border}`,
@@ -631,7 +631,7 @@ export function ApplicationsPanel() {
           }}
         >
           <Loader2 size={15} style={{ animation: "spin 1s linear infinite" }} />{" "}
-          {t("Memuat lamaran...", "Loading applications...")}
+          {t("Memuat lamaran…", "Loading applications…")}
         </div>
       ) : lamaran.length === 0 ? (
         <Glass style={{ padding: 40, textAlign: "center" }}>

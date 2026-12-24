@@ -383,7 +383,7 @@ function FormLoker({ pt, awal, kredit, onSelesai, onBatal }) {
   const periksa = () => {
     if (baris.posisi.length < 2) return t("Nama posisi wajib diisi.", "Job title is required.");
     if (baris.cara_lamar === "link" && !/^https?:\/\/[^\s.]+\.[^\s]+/i.test(baris.link))
-      return t("Isi link formulir atau halaman lamaran perusahaan, misalnya https://forms.gle/...", "Enter your application form or page link, e.g. https://forms.gle/...");
+      return t("Isi link formulir atau halaman lamaran perusahaan, misalnya https://forms.gle/…", "Enter your application form or page link, e.g. https://forms.gle/…");
     if (baris.cara_lamar !== "link" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(baris.email_lamaran || ""))
       return t("Isi alamat email perusahaan yang benar.", "Enter a valid company email address.");
     if (baris.deskripsi.length < 80)
@@ -631,7 +631,7 @@ function BeliKredit({ pt, pilihan, onLunas }) {
       snap.pay(data.snapToken, {
         onSuccess: async () => {
           setProses("");
-          setPesan({ ok: true, teks: t("Pembayaran berhasil. Menambahkan kredit...", "Payment successful. Adding your credits...") });
+          setPesan({ ok: true, teks: t("Pembayaran berhasil. Menambahkan kredit…", "Payment successful. Adding your credits…") });
           const awal = pt.kredit;
           for (let i = 0; i < 6; i++) {
             await new Promise((r) => setTimeout(r, 2500));
@@ -706,7 +706,7 @@ function TombolLanjutBayar({ b, onLunas, kecil }) {
       await lanjutkanBayar(b.snap_token, {
         onSuccess: () => {
           setSibuk(false);
-          setPesan(t("Pembayaran berhasil. Kredit sedang ditambahkan...", "Payment successful. Adding credits..."));
+          setPesan(t("Pembayaran berhasil. Kredit sedang ditambahkan…", "Payment successful. Adding credits…"));
           setTimeout(onLunas, 3000);
         },
         onPending: () => setSibuk(false),
@@ -1159,7 +1159,7 @@ export function DasborMitraPage() {
       <PublicLayout aktif="/pemberi-kerja">
         <div className="pb-wrap pk-dasbor">
           <div className="pk-panel pk-tengah">
-            <Loader2 size={18} className="pk-putar" /> {t("Menyiapkan akun...", "Preparing your account...")}
+            <Loader2 size={18} className="pk-putar" /> {t("Menyiapkan akun…", "Preparing your account…")}
           </div>
         </div>
       </PublicLayout>
@@ -1213,7 +1213,7 @@ export function DasborMitraPage() {
   if (data.memuat) {
     isi = (
       <div className="pk-panel pk-tengah">
-        <Loader2 size={18} className="pk-putar" /> {t("Memuat...", "Loading...")}
+        <Loader2 size={18} className="pk-putar" /> {t("Memuat…", "Loading…")}
       </div>
     );
   } else if (data.galat) {

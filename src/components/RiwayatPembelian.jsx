@@ -88,7 +88,7 @@ export function RiwayatPembelian() {
         }}
       >
         <Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} />{" "}
-        {t("Memuat riwayat...", "Loading history...")}
+        {t("Memuat riwayat…", "Loading history…")}
       </div>
     );
   }

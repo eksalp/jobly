@@ -32,7 +32,7 @@ export function PewawancaraHRD({ keadaan = "diam", tingkat = 0, tingkatAi = 0, u
   const LABEL = {
     diam: { teks: t("Giliranmu", "Your turn"), Ikon: Hand, warna: "#64748B" },
     mendengar: { teks: t(`${NAMA_PEWAWANCARA} mendengarkan`, `${NAMA_PEWAWANCARA} is listening`), Ikon: Mic, warna: "#1D5BF0" },
-    berpikir: { teks: t("Sedang menyiapkan...", "Getting ready..."), Ikon: Loader2, warna: "#B45309" },
+    berpikir: { teks: t("Sedang menyiapkan…", "Getting ready…"), Ikon: Loader2, warna: "#B45309" },
     bicara: { teks: t(`${NAMA_PEWAWANCARA} sedang bicara`, `${NAMA_PEWAWANCARA} is speaking`), Ikon: Volume2, warna: "#0F7B4F" },
   };
   const l = LABEL[keadaan] ?? LABEL.diam;

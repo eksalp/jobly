@@ -209,7 +209,7 @@ export function AICareerCoachPanel() {
                 size={14}
                 style={{ animation: "spin 1s linear infinite" }}
               />
-              {t("Sedang berpikir...", "Thinking...")}
+              {t("Sedang berpikir…", "Thinking…")}
             </div>
           </div>
         )}

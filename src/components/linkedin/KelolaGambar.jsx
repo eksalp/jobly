@@ -33,9 +33,9 @@ export function KelolaGambar({ jenis, url, onPasang, onHapus }) {
     }
     try {
       setPesan({ teks: "", galat: false });
-      setProses(t("Mengecilkan gambar...", "Compressing image..."));
+      setProses(t("Mengecilkan gambar…", "Compressing image…"));
       const blob = await kompresGambar(berkas, aturan);
-      setProses(t("Mengunggah...", "Uploading..."));
+      setProses(t("Mengunggah…", "Uploading…"));
       await onPasang(blob);
       setPesan({
         teks: t(
@@ -52,7 +52,7 @@ export function KelolaGambar({ jenis, url, onPasang, onHapus }) {
   };
 
   const hapus = async () => {
-    setProses(t("Menghapus...", "Removing..."));
+    setProses(t("Menghapus…", "Removing…"));
     try {
       await onHapus();
       setPesan({ teks: t("Gambar dihapus.", "Image removed."), galat: false });

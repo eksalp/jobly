@@ -181,7 +181,7 @@ export function CareerRecommendationsPanel({ setActive }) {
         }}
       >
         <Loader2 size={15} style={{ animation: "spin 1s linear infinite" }} />{" "}
-        {t("Memuat rekomendasi...", "Loading suggestions...")}
+        {t("Memuat rekomendasi…", "Loading suggestions…")}
       </div>
     );
   }

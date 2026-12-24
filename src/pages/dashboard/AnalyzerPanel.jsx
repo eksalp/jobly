@@ -266,12 +266,12 @@ export function AnalyzerPanel({ setActive }) {
 
     setFileName(file.name);
     setBacaGalat("");
-    setBacaProgres(t("Membaca berkas...", "Reading file..."));
+    setBacaProgres(t("Membaca berkas…", "Reading file…"));
 
     try {
       const teks = await bacaDokumen(file, (hal, total) => {
         if (total > 1)
-          setBacaProgres(t(`Membaca halaman ${hal} dari ${total}...`, `Reading page ${hal} of ${total}...`));
+          setBacaProgres(t(`Membaca halaman ${hal} dari ${total}…`, `Reading page ${hal} of ${total}…`));
       });
       setText(teks);
       setBacaProgres("");
@@ -514,7 +514,7 @@ export function AnalyzerPanel({ setActive }) {
       return (
         <>
           <Loader2 size={15} style={{ animation: "spin 1s linear infinite" }} />
-          {t("Mengambil hasil sebelumnya...", "Fetching the previous result...")}
+          {t("Mengambil hasil sebelumnya…", "Fetching the previous result…")}
         </>
       );
     }
@@ -522,7 +522,7 @@ export function AnalyzerPanel({ setActive }) {
       return (
         <>
           <Loader2 size={15} style={{ animation: "spin 1s linear infinite" }} />{" "}
-          {t("Menganalisis CV...", "Analysing CV...")}
+          {t("Menganalisis CV…", "Analysing CV…")}
         </>
       );
     if (langganan.sisaAnalisis <= 0) {
@@ -845,7 +845,7 @@ export function AnalyzerPanel({ setActive }) {
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={t("Atau tempel teks CV / LinkedIn kamu di sini...", "Or paste your CV / LinkedIn text here...")}
+          placeholder={t("Atau tempel teks CV / LinkedIn kamu di sini…", "Or paste your CV / LinkedIn text here…")}
           rows={6}
           style={{
             width: "100%",
@@ -1139,7 +1139,7 @@ export function AnalyzerPanel({ setActive }) {
                 }}
               >
                 {jobsLoading && freeResult.matchCount === 0
-                  ? t("Mencocokkan loker...", "Matching jobs...")
+                  ? t("Mencocokkan loker…", "Matching jobs…")
                   : t(`${freeResult.matchCount} loker cocok dengan CV kamu`, `${freeResult.matchCount} jobs match your CV`)}
                 {sisaTerkunci > 0 && (
                   <span
@@ -1528,7 +1528,7 @@ export function AnalyzerPanel({ setActive }) {
               size={14}
               style={{ animation: "spin 1s linear infinite" }}
             />{" "}
-            {t("Memuat riwayat...", "Loading history...")}
+            {t("Memuat riwayat…", "Loading history…")}
           </div>
         ) : history.length === 0 ? (
           <div

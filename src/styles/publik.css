@@ -9,7 +9,7 @@
 .pb {
   --ink: #111b29;
   --ink2: #4a5567;
-  --muted: #7a8597;
+  --muted: #5f6b7e;
   --faint: #9aa4b4;
   --brand: #14549a;
   --brand-deep: #0b3c6e;
@@ -2087,7 +2087,10 @@ html[data-tema="gelap"] .pb-logo.fallback {
   margin: 14px 0 0;
   max-width: 36ch;
 }
-.pb-foot-col h4 {
+.pb-foot-col h4, .pb-foot-col .pb-foot-judul {
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--ink);
   font-size: 13.5px;
   font-weight: 700;
   margin: 4px 0 14px;
@@ -8480,7 +8483,7 @@ html[data-tema="gelap"] .pb-tk-bebas { background: #14532d; color: #bbf7d0; }
 .pb-disc .baris span { font-size: 15px; font-weight: 600; }
 .pb-disc .baris button { height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--tint); color: var(--muted); cursor: pointer; display: grid; place-items: center; }
 .pb-disc .baris button.ya.on { background: #16a34a; border-color: #16a34a; color: #fff; }
-.pb-disc .baris button.tidak.on { background: #dc2626; border-color: #dc2626; color: #fff; }
+.pb-disc .baris button.tidak.on { background: #c62828; border-color: #c62828; color: #fff; }
 /* Hasil profil */
 .pb-profil { display: grid; gap: 12px; margin-top: 6px; }
 .pb-profil-kepala { display: flex; gap: 16px; align-items: flex-start; }
@@ -10562,7 +10565,7 @@ html[data-tema="gelap"] .pb-chip-urgent.on {
   font-size: 11.5px;
   font-weight: 700;
   color: #fff;
-  background: #dc2626;
+  background: #c62828;
   border-radius: 6px;
   padding: 3px 8px 3px 6px;
 }
@@ -10576,7 +10579,7 @@ html[data-tema="gelap"] .pb-chip-urgent.on {
 }
 html[data-tema="gelap"] .pb-badge-prioritas {
   color: #fff;
-  background: #dc2626;
+  background: #c62828;
 }
 .pb-card.pb-card-prioritas {
   border-color: #fca5a5;
@@ -10827,7 +10830,7 @@ html[data-tema="gelap"] .pk-tertunda b, html[data-tema="gelap"] .pk-tertunda spa
 }
 .pk-modal h3 { margin: 0 0 10px; font-size: 18px; }
 .pk-modal ul { margin: 0 0 18px; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; line-height: 1.55; color: var(--ink2); }
-.pb-btn.pk-btn-bahaya { background: #dc2626; border-color: #dc2626; color: #fff; }
+.pb-btn.pk-btn-bahaya { background: #c62828; border-color: #c62828; color: #fff; }
 .pb-btn.pk-btn-bahaya:hover { background: #b91c1c; }
 
 /* ---------- Cara melamar (form loker pemberi kerja) ---------- */
@@ -11000,11 +11003,11 @@ html[data-tema="gelap"] .pk-tertunda b, html[data-tema="gelap"] .pk-tertunda spa
 .pb-btn-ghost { background: transparent; border: 1px solid transparent; color: var(--brand); }
 .pb-btn-ghost:hover { background: var(--brand-soft); }
 .pb-ap-wrap { padding-top: 40px; padding-bottom: 70px; min-height: 60vh; }
-.pb-ap-depan { max-width: 760px; text-align: center; display: grid; justify-items: center; gap: 14px; }
+.pb-ap-depan { max-width: 760px; text-align: center; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; }
 .pb-ap-depan .pb-label, .pb-ap-ringkas .pb-label { display: inline-flex; align-items: center; gap: 6px; }
 .pb-ap-depan h1 { margin: 0; font-size: clamp(32px, 5vw, 52px); line-height: 1.05; letter-spacing: -0.03em; }
 .pb-ap-depan .pb-lede { margin: 0; max-width: 600px; }
-.pb-ap-kotak { width: 100%; display: grid; gap: 12px; margin-top: 10px; padding: 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); box-shadow: var(--shadow-lg); text-align: left; }
+.pb-ap-kotak { width: 100%; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 10px; padding: 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); box-shadow: var(--shadow-lg); text-align: left; }
 .pb-ap-tempel { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
 .pb-ap-tempel:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
 .pb-ap-tempel > svg { color: var(--muted); flex: none; }
@@ -11099,7 +11102,7 @@ html[data-tema="gelap"] .pk-tertunda b, html[data-tema="gelap"] .pk-tertunda spa
 .pb-ap-kartu .lencana span { padding: 2px 8px; border-radius: 6px; font-size: 12px; background: var(--surface2); color: var(--ink2); }
 .pb-ap-kartu .lencana .baru { background: var(--ok-bg); color: var(--ok); font-weight: 700; }
 .pb-ap-kartu .lencana .hari-ini { background: var(--ok); color: #fff; }
-.pb-ap-kartu .lencana .prio { background: #dc2626; color: #fff; font-weight: 700; }
+.pb-ap-kartu .lencana .prio { background: #c62828; color: #fff; font-weight: 700; }
 .pb-ap-kartu .cincin { flex: none; width: 62px; height: 62px; border-radius: 50%; display: grid; place-content: center; text-align: center; background: radial-gradient(closest-side, var(--card) 76%, transparent 78%), conic-gradient(var(--ok) calc(var(--p) * 1%), var(--surface2) 0); }
 .pb-ap-kartu .cincin b { font-size: 15px; line-height: 1; }
 .pb-ap-kartu .cincin small { font-size: 10.5px; color: var(--muted); }
@@ -11211,7 +11214,7 @@ html[data-tema="gelap"] .pk-tertunda b, html[data-tema="gelap"] .pk-tertunda spa
 .pb-contoh .kartu > div { flex: 1; min-width: 0; display: grid; gap: 1px; }
 .pb-contoh .kartu b { font-size: 14.5px; }
 .pb-contoh .kartu small { font-size: 12.5px; color: var(--muted); }
-.pb-contoh .kartu em.prio { background: #dc2626; color: #fff; }
+.pb-contoh .kartu em.prio { background: #c62828; color: #fff; }
 .pb-contoh .catatan { margin: 2px 2px 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 .pb-contoh .kartu .lencana { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }
 .pb-contoh .kartu em { justify-self: start; font-style: normal; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 6px; background: var(--ok); color: #fff; }
@@ -11240,3 +11243,13 @@ html[data-tema="gelap"] .pk-tertunda b, html[data-tema="gelap"] .pk-tertunda spa
   .pb-hero-ap-kartu .panduan { grid-template-columns: 1fr; }
   .pb-hero-ap-kartu .li form { flex-direction: column; }
 }
+
+/* Mode gelap: teks putih di atas warna terang kurang terbaca */
+html[data-tema="gelap"] .pb-hero-ap-label b { color: #0b1626; }
+html[data-tema="gelap"] .pb-bidang-chip.on {
+  background: color-mix(in srgb, var(--warna) 55%, #0b1626);
+  border-color: color-mix(in srgb, var(--warna) 55%, #0b1626);
+}
+html[data-tema="gelap"] .pb-contoh .kartu em:not(.prio) { color: #0b1626; }
+html[data-tema="gelap"] .pb-hero-ap-kartu .seret .ikon,
+html[data-tema="gelap"] .pb-contoh .tombol span:first-child { color: #0b1626; }
