@@ -62,8 +62,8 @@ export const SYNONYM_GROUPS = [
   { concept: "product", terms: ["product", "produk"] },
 
   // --- Finance & Accounting ---
-  { concept: "finance", terms: ["finance", "keuangan", "finansial"] },
-  { concept: "accounting", terms: ["accounting", "akuntansi", "akuntan"] },
+  { concept: "finance", terms: ["finance", "keuangan", "finansial", "financial"] },
+  { concept: "accounting", terms: ["accounting", "akuntansi", "akuntan", "accountant"] },
   { concept: "tax", terms: ["tax", "pajak", "perpajakan", "brevet"] },
   { concept: "audit", terms: ["audit", "auditor", "pemeriksaan"] },
   { concept: "treasury", terms: ["treasury", "perbendaharaan"] },

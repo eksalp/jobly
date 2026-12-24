@@ -11253,3 +11253,4 @@ html[data-tema="gelap"] .pb-bidang-chip.on {
 html[data-tema="gelap"] .pb-contoh .kartu em:not(.prio) { color: #0b1626; }
 html[data-tema="gelap"] .pb-hero-ap-kartu .seret .ikon,
 html[data-tema="gelap"] .pb-contoh .tombol span:first-child { color: #0b1626; }
+.pb-ap-lagi { justify-self: center; margin-top: 4px; }

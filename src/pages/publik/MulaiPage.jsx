@@ -19,7 +19,8 @@ import { PAKET } from "../../data/paket";
 import { t } from "../../i18n.js";
 
 const SIMPAN = "workly:autopilot";
-const JUMLAH_HASIL = 8;
+const JUMLAH_HASIL = 20;
+const TAMPIL_AWAL = 10;
 const MAKS_PRIORITAS_ATAS = 2;
 const PERSEN_MIN_PRIORITAS = 60;
 const EMAIL_AWAL = 3;
@@ -388,6 +389,7 @@ export function MulaiPage({ linkedin: linkedinAwal = "" }) {
   const [status, setStatus] = useState({});
   const [info, setInfo] = useState({});
   const [hasil, setHasil] = useState(awal.current?.hasil || null);
+  const [tampil, setTampil] = useState(TAMPIL_AWAL);
   const [email, setEmail] = useState(awal.current?.email || {});
   const [menulis, setMenulis] = useState(null); // id loker / "awal"
   const [jatah, setJatah] = useState(awal.current?.jatah || null);
@@ -527,13 +529,20 @@ export function MulaiPage({ linkedin: linkedinAwal = "" }) {
 
       // 4. Cocokkan: kecocokan dulu, lalu loker yang lebih baru diberi nilai tambah
       setS("cocok", "jalan");
-      const peringkat = lengkapiKecocokan(rankJobs(semua, teks, 150, kat))
+      // Mode ketat: loker wajib menyebut bidang CV di judul/kategorinya.
+      // Bila hasilnya terlalu sedikit, sisanya diisi dari pencocokan biasa.
+      let dasar = rankJobs(semua, teks, 150, kat, { ketat: true });
+      if (dasar.length < JUMLAH_HASIL) {
+        const ada = new Set(dasar.map((j) => j.id));
+        dasar = [...dasar, ...rankJobs(semua, teks, 150, kat).filter((j) => !ada.has(j.id)).map((j) => ({ ...j, _luar: 1 }))];
+      }
+      const peringkat = lengkapiKecocokan(dasar)
         .map((j) => {
           const h = hariLalu(j.tanggal);
           const bonus = h == null ? 0 : h <= 1 ? 8 : h <= 3 ? 5 : h <= 7 ? 2 : 0;
           return { ...j, nilaiAkhir: (j.persen || 0) + bonus + (j.prioritas ? 4 : 0) };
         })
-        .sort((a, b) => b.nilaiAkhir - a.nilaiAkhir);
+        .sort((a, b) => (a._luar || 0) - (b._luar || 0) || b.nilaiAkhir - a.nilaiAkhir);
       // Loker yang dipasang langsung oleh perusahaan dan cukup cocok
       // ditaruh paling atas (maks. 2), sama seperti di halaman pencarian.
       const dipilih = peringkat
@@ -584,6 +593,7 @@ export function MulaiPage({ linkedin: linkedinAwal = "" }) {
       }
       await jeda(700);
       setHasil(ringkasHasil);
+      setTampil(TAMPIL_AWAL);
       setTahap("hasil");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) {
@@ -744,8 +754,8 @@ export function MulaiPage({ linkedin: linkedinAwal = "" }) {
         )}
         {galatEmail && <p className="pb-ap-galat">{galatEmail}</p>}
         <div className="pb-ap-daftar">
-          {hasil.loker.map((j, i) =>
-            !akses.aktif && i >= TERLIHAT_GRATIS ? null : (
+          {hasil.loker.slice(0, akses.aktif ? tampil : TERLIHAT_GRATIS).map((j, i) =>
+            (
               <KartuHasil
                 key={j.id}
                 j={j}
@@ -761,10 +771,15 @@ export function MulaiPage({ linkedin: linkedinAwal = "" }) {
               />
             ),
           )}
+          {akses.aktif && hasil.loker.length > tampil && (
+            <button type="button" className="pb-btn pb-btn-outline pb-ap-lagi" onClick={() => setTampil(hasil.loker.length)}>
+              {t(`Tampilkan ${hasil.loker.length - tampil} loker lagi`, `Show ${hasil.loker.length - tampil} more jobs`)}
+            </button>
+          )}
           {!akses.aktif && akses.siap && (
             <div className="pb-ap-terkunci">
               <div className="buram-daftar">
-                {hasil.loker.slice(TERLIHAT_GRATIS).map((j, i) => (
+                {hasil.loker.slice(TERLIHAT_GRATIS, TERLIHAT_GRATIS + 6).map((j, i) => (
                   <KartuBuram key={j.id} j={j} no={TERLIHAT_GRATIS + i + 1} />
                 ))}
               </div>

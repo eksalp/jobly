@@ -53,18 +53,70 @@ export function kataKunciPencarian(teks, skills = []) {
     const grup = SYNONYM_GROUPS.find((g) => g.concept === t);
     (grup?.terms || []).forEach(tambah);
   }
+  // Kata bidang didahulukan supaya tidak terpotong oleh batas 24 kata
   const cat = detectCategory(teks || "");
-  (cat.hits || []).forEach(tambah);
-  return hasil.slice(0, 24);
+  const bidang = [];
+  if (cat.score > 0) {
+    const cvTok = new Set(tokenize(teks || ""));
+    const inti = (KATA_INTI_BIDANG[cat.label] || "").split(" ").filter((k) => cvTok.has(normalizeWord(k)) || cvTok.has(k));
+    for (const k of [...inti, ...tokenBidang(cat)]) {
+      bidang.push(k);
+      const grup = SYNONYM_GROUPS.find((g) => g.concept === normalizeWord(k));
+      (grup?.terms || []).forEach((x) => bidang.push(x));
+    }
+  }
+  const akhir = [];
+  for (const k of [...bidang, ...hasil]) {
+    const t = String(k).toLowerCase().trim();
+    if (t.length >= 3 && !akhir.includes(t) && !GENERIC_TERMS.has(normalizeWord(t))) akhir.push(t);
+  }
+  return akhir.slice(0, 24);
+}
+
+/**
+ * Kata inti tiap bidang. Taxonomy berisi frasa judul berbahasa Inggris
+ * ("staff accountant"), sehingga CV berbahasa Indonesia sering hanya
+ * mengenai sedikit frasa. Kata inti ini menjadi sinyal bidang yang utama.
+ */
+export const KATA_INTI_BIDANG = {
+  "Administrasi & Sekretariat": "admin administrasi sekretaris secretary receptionist resepsionis filing arsip",
+  "Transaksi, Keuangan & Treasury": "finance accounting tax audit treasury payroll invoice budget anggaran bookkeeping bookkeeper ledger controller akun jurnal rekonsiliasi reconciliation",
+  "Human Resources & People": "hrd recruitment recruiter rekrutmen talent payroll people kepegawaian personalia",
+  "Sales & Business Development": "sales penjualan account bdm salesman telemarketing",
+  "Marketing & Brand": "marketing pemasaran brand seo content konten campaign kampanye ads iklan",
+  "Customer Service & Support": "helpdesk callcenter",
+  "Retail & E-commerce": "retail ecommerce toko store merchandiser",
+  "Perhotelan, Pariwisata & F&B": "hotel perhotelan restaurant restoran barista chef cook koki waiter pariwisata",
+  "Logistik & Transportasi": "logistics logistik gudang warehouse shipping pengiriman driver supir ekspedisi supply chain",
+  "Manufaktur & Produksi": "produksi production pabrik manufacturing qc operator mesin",
+  "Teknik & Konstruksi": "engineer teknik sipil civil mechanical mesin elektro electrical konstruksi construction",
+  "Kesehatan & Medis": "perawat nurse dokter doctor apoteker pharmacist bidan medis klinik",
+  "Pendidikan & Pelatihan": "guru teacher dosen lecturer tutor pengajar trainer",
+  "Hukum & Legal": "legal hukum lawyer advokat notaris paralegal compliance",
+  "Media, Jurnalistik & Penyiaran": "jurnalis journalist reporter wartawan editor penyiar broadcast",
+  "Desain & Kreatif": "designer desainer desain design ilustrator illustrator figma photoshop",
+  "IT & Rekayasa Perangkat Lunak": "developer programmer software frontend backend fullstack devops",
+  "Data & Keamanan Siber": "data scientist sql security cybersecurity keamanan",
+};
+
+/** Kata bidang (frasa taxonomy + kata inti) yang sudah dinormalisasi, tanpa kata umum. */
+export function tokenBidang(kat) {
+  if (!kat || !kat.label) return new Set();
+  const teks = `${(kat.hits || []).join(" ")} ${KATA_INTI_BIDANG[kat.label] || ""}`;
+  return new Set(tokenize(teks).filter((t) => !GENERIC_TERMS.has(t) && !KATA_ABAIKAN.has(t)));
 }
 
 export function detectCategory(text) {
   const lower = text.toLowerCase();
+  const tok = new Set(tokenize(lower));
   const scored = TAXONOMY.map((cat) => {
     const hits = cat.keywords.filter((k) => lower.includes(k));
-    return { ...cat, score: hits.length, hits };
+    // Kata inti bidang (dinormalisasi, jadi "akuntansi" = "accounting")
+    // ikut dihitung; frasa judul lengkap tetap bernilai lebih tinggi.
+    const inti = new Set(tokenize(KATA_INTI_BIDANG[cat.label] || "").filter((t) => tok.has(t)));
+    return { ...cat, score: hits.length * 2 + inti.size, hits, inti: [...inti] };
   }).sort((a, b) => b.score - a.score);
-  return scored[0].score > 0
+  return scored[0].score >= 2
     ? scored[0]
     : { label: "Umum / belum terdeteksi spesifik", score: 0, hits: [] };
 }
@@ -76,6 +128,51 @@ export function detectCategory(text) {
 // (mis. "VP of Finance" muncul di daftar loker developer cuma gara-gara
 // sama-sama nyebut kata "data").
 const GENERIC_TERMS = new Set([
+  // --- Kata lintas bidang yang sering muncul di kolom kategori sumber
+  // ("Business Development", "Operations", "Customer") dan di CV mana pun. ---
+  "business",
+  "bisnis",
+  "operations",
+  "operation",
+  "operational",
+  "operasional",
+  "operasi",
+  "customer",
+  "pelanggan",
+  "konsumen",
+  "client",
+  "klien",
+  "service",
+  "services",
+  "layanan",
+  "indonesia",
+  "jakarta",
+  "iso",
+  "digital",
+  "online",
+  "office",
+  "kantor",
+  "general",
+  "corporate",
+  "korporat",
+  "group",
+  "assistant",
+  "asisten",
+  "manager",
+  "manajer",
+  "executive",
+  "eksekutif",
+  "coordinator",
+  "koordinator",
+  "supervisor",
+  "head",
+  "lead",
+  "leader",
+  "analyst",
+  "analis",
+  "representative",
+  "consultant",
+  "konsultan",
   // --- Basa-basi korporat: muncul di hampir semua deskripsi lowongan,
   // apa pun bidangnya. Ini penyebab utama loker tidak relevan ikut naik. ---
   "collaboration",
@@ -303,6 +400,7 @@ function scoreJob(
   datasetCommonTerms,
   kategoriTokens,
   labelKategoriUser,
+  ketat = false,
 ) {
   const titleTokens = new Set(tokenize(job.posisi || ""));
   // Kolom skill dan kategori (kalau ada) sama-sama data terstruktur yang
@@ -344,16 +442,19 @@ function scoreJob(
   // karena satu kata "finance" di deskripsi lowongan ML Engineer
   // tidak menjadikannya lowongan finance.
   let skorInti = 0;
+  let skorBidang = 0; // kecocokan kata bidang di judul/kategori
 
   if (kategoriTokens && kategoriTokens.size > 0) {
     kategoriTokens.forEach((t) => {
       if (skillTokens.has(t)) {
         score += 5;
         skorInti += 5;
+        skorBidang += 5;
         matchedKategori.add(t);
       } else if (titleTokens.has(t)) {
         score += 4;
         skorInti += 4;
+        skorBidang += 4;
         matchedKategori.add(t);
       } else if (descTokens.has(t)) {
         // Sinyal lemah: dihitung kecil dan tidak masuk skorInti
@@ -365,15 +466,18 @@ function scoreJob(
 
   cvTokens.forEach((t) => {
     if (matchedKategori.has(t)) return; // sudah dihitung sebagai kategori
+    // Kata umum tidak dihitung, termasuk bila muncul di kolom kategori
+    // sumber ("Business Development", "Operations"): kolom itu sering
+    // berisi kata lintas bidang yang juga ada di hampir semua CV.
+    if (GENERIC_TERMS.has(t)) return;
     if (skillTokens.has(t)) {
       score += 3;
       skorInti += 3;
       matched.add(t);
       return;
     }
-    // terlalu umum secara universal ATAU terlalu umum khusus di dataset
-    // loker yang lagi dipakai sekarang -> skip kalau bukan skill eksplisit
-    if (GENERIC_TERMS.has(t) || datasetCommonTerms.has(t)) return;
+    // terlalu umum khusus di dataset loker yang sedang dipakai
+    if (datasetCommonTerms.has(t)) return;
     if (titleTokens.has(t)) {
       score += 2;
       skorInti += 2;
@@ -392,6 +496,12 @@ function scoreJob(
   // Kategori lowongan berbeda dari bidang user -> tidak relevan.
   // Skor inti dinolkan supaya tersaring keluar di rankJobs.
   if (!kategoriCocok) {
+    skorInti = 0;
+    score = 0;
+  }
+  // Mode ketat (Autopilot): bila bidang user terdeteksi, loker yang tidak
+  // terklasifikasi wajib menyebut kata bidang user di judul/kategorinya.
+  if (ketat && labelKategoriUser && kategoriTokens?.size && skorBidang === 0) {
     skorInti = 0;
     score = 0;
   }
@@ -504,14 +614,16 @@ export function lengkapiKecocokan(ranked) {
  *   kategorinya dipakai sebagai sinyal utama dengan bobot lebih tinggi
  *   daripada token CV biasa. Kalau tidak diisi, dihitung otomatis.
  */
-export function rankJobs(jobsList, text, limit, kategori) {
+export function rankJobs(jobsList, text, limit, kategori, opsi = {}) {
   const cvTokens = new Set(tokenize(text));
   const datasetCommonTerms = computeDatasetCommonTerms(jobsList);
 
   // Kalau kategori tidak dioper, deteksi sendiri supaya pemanggil lama
   // tetap ikut menikmati peningkatan akurasinya.
   const kat = kategori ?? detectCategory(text);
-  const kategoriTokens = new Set(tokenize((kat?.hits || []).join(" ")));
+  // Kata bidang tanpa kata jabatan umum ("specialist", "officer"), yang
+  // dulu membuat "Sales Specialist" ikut dianggap bidang keuangan.
+  const kategoriTokens = tokenBidang(kat);
   // Label hanya dipakai sebagai gerbang kalau kategorinya benar-benar terdeteksi.
   // Kalau CV terlalu umum untuk diklasifikasikan, gerbangnya dilewati
   // supaya user tidak berakhir dengan nol hasil.
@@ -526,6 +638,7 @@ export function rankJobs(jobsList, text, limit, kategori) {
           datasetCommonTerms,
           kategoriTokens,
           labelKategoriUser,
+          Boolean(opsi.ketat),
         );
       return {
         ...j,
