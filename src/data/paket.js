@@ -39,6 +39,7 @@ export const PAKET = {
     ringkas: t("Mulai tanpa biaya", "Start at no cost"),
     fitur: [...FITUR_DASAR],
     tanpa: [
+      t("Autopilot Lamar penuh (gratis: 3 loker teratas)", "Full Apply Autopilot (free: top 3 jobs)"),
       t("Latihan praktik untuk 40 pekerjaan remote", "Hands-on practice for 40 remote roles"),
       t("Analisis AI (CV, LinkedIn, cover letter)", "AI analysis (CV, LinkedIn, cover letter)"),
       t("Rencana Pindah Karier", "Career Switch plan"),
@@ -63,6 +64,7 @@ export const PAKET = {
       t("Semua fitur Free, plus:", "Everything in Free, plus:"),
       t("Latihan praktik lengkap untuk 40 pekerjaan remote", "Full hands-on practice for 40 remote roles"),
       t("Masa aktif 3 bulan", "Active for 3 months"),
+      t("Autopilot Lamar 2 minggu: semua loker cocok + email AI untuk perekrut", "Apply Autopilot for 2 weeks: all matched jobs + AI recruiter emails"),
       t("2x analisis AI (CV atau LinkedIn)", "2 AI analyses (CV or LinkedIn)"),
       t("1x Rencana Pindah Karier", "1 Career Switch plan"),
       t("5x analisis AI cover letter", "5 AI cover letter reviews"),
@@ -89,6 +91,7 @@ export const PAKET = {
     fitur: [
       t("Semua fitur Starter, plus:", "Everything in Starter, plus:"),
       t("Masa aktif 6 bulan", "Active for 6 months"),
+      t("Autopilot Lamar 1 bulan", "Apply Autopilot for 1 month"),
       t("5x analisis AI, cukup untuk cek ulang setelah revisi CV", "5 AI analyses, enough to recheck after revising your CV"),
       t("2x Rencana Pindah Karier", "2 Career Switch plans"),
       t("15x analisis AI cover letter", "15 AI cover letter reviews"),
@@ -112,6 +115,7 @@ export const PAKET = {
     fitur: [
       t("Semua fitur Pro, plus:", "Everything in Pro, plus:"),
       t("Masa aktif 1 tahun", "Active for 1 year"),
+      t("Autopilot Lamar 3 bulan", "Apply Autopilot for 3 months"),
       t("10x analisis AI", "10 AI analyses"),
       t("4x Rencana Pindah Karier", "4 Career Switch plans"),
       t("30x analisis AI cover letter", "30 AI cover letter reviews"),

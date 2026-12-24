@@ -7,14 +7,17 @@
 // Masukan: { cv, nama, loker: [{ id, posisi, perusahaan, lokasi, deskripsi }] }
 // Keluaran: { email: [{ id, subjek, isi }], terpakai, batas }
 //
-// Jatah harian (WIB) per paket, dihitung dari tabel email_lamaran_ai
-// (supabase/sql/26_autopilot_email.sql).
+// Akses: hanya pembeli paket, selama AKSES_HARI sejak masa paket dimulai
+// (Starter 2 minggu, Pro 1 bulan, Max 3 bulan). Jatah harian (WIB) per
+// paket dihitung dari tabel email_lamaran_ai (supabase/sql/26_autopilot_email.sql).
+// Angka sama dengan src/data/autopilot.js.
 
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { MODEL_TERJEMAH as DAFTAR_MODEL } from "../_shared/modelGemini.ts";
 
-const BATAS = { gratis: 3, coba: 6, aktif: 12, serius: 30 };
+const AKSES_HARI = { coba: 14, aktif: 30, serius: 90 };
+const BATAS = { coba: 6, aktif: 12, serius: 30 };
 const MAKS_PER_PANGGILAN = 3;
 
 const corsHeaders = {
@@ -144,14 +147,22 @@ serve(async (req) => {
 
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
-    // Paket aktif tertinggi menentukan jatah harian
+    // Paket dengan masa Autopilot yang masih berjalan menentukan jatah harian
     const { data: subs } = await admin
       .from("subscriptions")
-      .select("paket")
+      .select("paket, mulai_at")
       .eq("user_id", user.id)
-      .eq("status", "aktif")
-      .gt("berakhir_at", new Date().toISOString());
-    const batas = Math.max(BATAS.gratis, ...(subs || []).map((s) => BATAS[s.paket] ?? BATAS.gratis));
+      .eq("status", "aktif");
+    const kini = Date.now();
+    const berlaku = (subs || []).filter((s) => {
+      const hari = AKSES_HARI[s.paket];
+      const mulai = s.mulai_at ? new Date(s.mulai_at).getTime() : NaN;
+      return hari && mulai <= kini && kini < mulai + hari * 86400000;
+    });
+    if (!berlaku.length) {
+      return json({ error: "Email lamaran tersedia di paket Starter, Pro, atau Max.", terkunci: true }, 402);
+    }
+    const batas = Math.max(...berlaku.map((s) => BATAS[s.paket] || 0));
     const { count } = await admin
       .from("email_lamaran_ai")
       .select("id", { count: "exact", head: true })
@@ -160,7 +171,7 @@ serve(async (req) => {
     const terpakai = count || 0;
     const sisa = Math.max(0, batas - terpakai);
     if (!sisa) {
-      return json({ error: "Jatah email hari ini sudah habis.", habis: true, terpakai, batas, berbayar: (subs || []).length > 0 }, 429);
+      return json({ error: "Jatah email hari ini sudah habis. Besok terisi lagi.", habis: true, terpakai, batas, berbayar: true }, 429);
     }
     const dipakai = loker.slice(0, sisa);
 

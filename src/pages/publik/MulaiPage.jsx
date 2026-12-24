@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
-  ArrowRight, Check, ChevronDown, Copy, ExternalLink, FileUp, Link2, Loader2, Mail, RotateCcw, Sparkles, Wand2, X,
+  ArrowRight, Check, ChevronDown, Copy, ExternalLink, FileUp, Link2, Loader2, Lock, Mail, RotateCcw, Sparkles, Wand2, X,
 } from "lucide-react";
 import { PublicLayout } from "../../components/publik/PublicLayout";
 import { LogoKotak } from "../../components/publik/LogoKotak";
@@ -14,11 +14,87 @@ import { labelTampil } from "../../data/taxonomy";
 import { logoPerusahaan, urlDetail, kotaDari } from "../../utils/sumberLoker";
 import { keHalaman, tautan } from "../../utils/navigasi";
 import { ambilCv } from "../../utils/titipAutopilot";
+import { AKSES_HARI, TERLIHAT_GRATIS, hitungAkses } from "../../data/autopilot";
+import { PAKET } from "../../data/paket";
 import { t } from "../../i18n.js";
 
 const SIMPAN = "workly:autopilot";
 const JUMLAH_HASIL = 8;
 const EMAIL_AWAL = 3;
+const rp = (n) => `Rp${Number(n).toLocaleString("id-ID")}`;
+const lamaAkses = (paket) => {
+  const h = AKSES_HARI[paket];
+  return h % 30 === 0 ? t(`${h / 30} bulan`, `${h / 30} month${h > 30 ? "s" : ""}`) : h % 7 === 0 ? t(`${h / 7} minggu`, `${h / 7} weeks`) : t(`${h} hari`, `${h} days`);
+};
+
+/** Status akses Autopilot dari tabel subscriptions milik pengguna. */
+function useAkses(session) {
+  const [akses, setAkses] = useState({ aktif: false, paket: null, sampai: null, siap: !session });
+  useEffect(() => {
+    if (!session) {
+      setAkses({ aktif: false, paket: null, sampai: null, siap: true });
+      return;
+    }
+    let batal = false;
+    supabase
+      .from("subscriptions")
+      .select("paket, status, mulai_at")
+      .eq("user_id", session.user.id)
+      .eq("status", "aktif")
+      .then(({ data }) => !batal && setAkses({ ...hitungAkses(data), siap: true }), () => !batal && setAkses((x) => ({ ...x, siap: true })));
+    return () => {
+      batal = true;
+    };
+  }, [session?.user?.id]);
+  return akses;
+}
+
+/** Kartu loker yang terkunci: hanya persen kecocokan yang terlihat. */
+function KartuBuram({ j, no }) {
+  return (
+    <article className="pb-ap-kartu buram" style={{ "--i": no }} aria-hidden="true">
+      <div className="atas">
+        <span className="no">{no}</span>
+        <span className="pb-ap-logo-buram" />
+        <div className="judul">
+          <b>{t("Posisi yang cocok untukmu", "A role that fits you")}</b>
+          <span>{t("Nama perusahaan · Kota", "Company · City")}</span>
+          <div className="lencana">
+            <span className="baru">{t("Tayang baru", "Recent")}</span>
+            <span>keahlian</span>
+            <span>keahlian</span>
+          </div>
+        </div>
+        <div className="cincin" style={{ "--p": j.persen || 0 }}>
+          <b>{j.persen}%</b>
+          <small>{t("cocok", "match")}</small>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** Ajakan membuka hasil lengkap dengan paket. */
+function KunciPaket({ sisa }) {
+  return (
+    <div className="pb-ap-kunci">
+      <span className="ikon">
+        <Lock size={18} />
+      </span>
+      <b>{sisa > 0 ? t(`Buka ${sisa} loker lainnya dan email lamaran untuk perekrut`, `Unlock ${sisa} more jobs and recruiter emails`) : t("Buka email lamaran untuk perekrut", "Unlock recruiter emails")}</b>
+      <p>{t("Semua paket membuka Autopilot penuh: seluruh hasil, draf email AI per loker, dan analisis ulang kapan saja selama masa aksesnya.", "Every plan unlocks the full Autopilot: all results, an AI email draft per job, and re-runs any time during the access period.")}</p>
+      <div className="paket">
+        {["coba", "aktif", "serius"].map((id) => (
+          <a key={id} className={id === "aktif" ? "populer" : ""} {...tautan(`/harga`)}>
+            <b>{PAKET[id].nama}</b>
+            <span>{rp(PAKET[id].harga)}</span>
+            <small>{t(`Autopilot ${lamaAkses(id)}`, `Autopilot for ${lamaAkses(id)}`)}</small>
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const jeda = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Jalankan pekerjaan, tetapi tampilkan langkahnya minimal `ms` supaya terbaca. */
@@ -202,7 +278,7 @@ function Analisis({ status, info }) {
 
 /* ========================================================= kartu hasil */
 
-function KartuHasil({ j, no, email, onTulis, menulis, bolehTulis }) {
+function KartuHasil({ j, no, email, onTulis, menulis, bolehTulis, terkunci }) {
   const [buka, setBuka] = useState(no <= 3);
   const [tersalin, setTersalin] = useState(false);
   const baru = labelBaru(hariLalu(j.tanggal));
@@ -281,9 +357,15 @@ function KartuHasil({ j, no, email, onTulis, menulis, bolehTulis }) {
           <a className="pb-btn pb-btn-ghost pb-btn-sm" {...tautan(urlDetail(j))}>
             {t("Lihat loker", "View job")} <ArrowRight size={14} />
           </a>
-          <button type="button" className="pb-btn pb-btn-outline pb-btn-sm" onClick={() => onTulis(j)} disabled={menulis}>
-            {menulis ? <Loader2 size={14} className="pb-po-putar" /> : <Wand2 size={14} />} {bolehTulis ? t("Tulis email", "Write email") : t("Masuk untuk tulis email", "Sign in to write email")}
-          </button>
+          {terkunci ? (
+            <a className="pb-btn pb-btn-outline pb-btn-sm" {...tautan("/harga")}>
+              <Lock size={14} /> {t("Email lamaran: buka dengan paket", "Recruiter email: unlock with a plan")}
+            </a>
+          ) : (
+            <button type="button" className="pb-btn pb-btn-outline pb-btn-sm" onClick={() => onTulis(j)} disabled={menulis}>
+              {menulis ? <Loader2 size={14} className="pb-po-putar" /> : <Wand2 size={14} />} {bolehTulis ? t("Tulis email", "Write email") : t("Masuk untuk tulis email", "Sign in to write email")}
+            </button>
+          )}
         </div>
       )}
     </article>
@@ -295,6 +377,7 @@ function KartuHasil({ j, no, email, onTulis, menulis, bolehTulis }) {
 export function MulaiPage({ linkedin: linkedinAwal = "" }) {
   const { session, peran } = useAuth();
   const { penuh, siap } = useJobs();
+  const akses = useAkses(session);
   const awal = useRef(muat());
   const [tahap, setTahap] = useState(awal.current?.hasil ? "hasil" : linkedinAwal ? "linkedin" : "isi");
   const [linkedin, setLinkedin] = useState(rapikanLinkedin(linkedinAwal) || awal.current?.linkedin || "");
@@ -373,7 +456,7 @@ export function MulaiPage({ linkedin: linkedinAwal = "" }) {
 
   // Kembali dari halaman masuk: lanjutkan membuat email
   useEffect(() => {
-    if (!session || !hasil || peran === "perusahaan") return;
+    if (!session || !hasil || peran === "perusahaan" || !akses.siap) return;
     let minta = false;
     try {
       minta = sessionStorage.getItem(`${SIMPAN}:minta`) === "1";
@@ -381,13 +464,13 @@ export function MulaiPage({ linkedin: linkedinAwal = "" }) {
     } catch {
       /* abaikan */
     }
-    if (!minta) return;
+    if (!minta || !akses.aktif) return;
     const belum = hasil.loker.filter((j) => !email[j.id]).slice(0, EMAIL_AWAL);
     if (!belum.length) return;
     setMenulis("awal");
     tulisEmail(belum).finally(() => setMenulis(null));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session, hasil]);
+  }, [session, hasil, akses.siap]);
 
   /** Seluruh proses analisis, dengan langkah yang terlihat. */
   const jalankan = async ({ file, teksLangsung }) => {
@@ -484,13 +567,13 @@ export function MulaiPage({ linkedin: linkedinAwal = "" }) {
       };
 
       // 5. Email (hanya bila sudah masuk akun pencari kerja)
-      if (session && peran !== "perusahaan") {
+      if (session && peran !== "perusahaan" && akses.aktif) {
         setS("email", "jalan", t(`Untuk ${Math.min(EMAIL_AWAL, dipilih.length)} loker teratas`, `For the top ${Math.min(EMAIL_AWAL, dipilih.length)} jobs`));
         setHasil(null);
         const baru = await tulisEmail(dipilih.slice(0, EMAIL_AWAL), teks.slice(0, 12000), nama);
         setS("email", baru ? "selesai" : "lewati", baru ? t(`${Object.keys(baru).length} email siap dikirim`, `${Object.keys(baru).length} emails ready`) : t("Belum berhasil, bisa dicoba lagi di hasil", "Not done yet, retry from the results"));
       } else {
-        setS("email", "lewati", t("Masuk untuk membuat email", "Sign in to write emails"));
+        setS("email", "lewati", t("Tersedia mulai paket Starter", "Available from the Starter plan"));
       }
       await jeda(700);
       setHasil(ringkasHasil);
@@ -613,7 +696,7 @@ export function MulaiPage({ linkedin: linkedinAwal = "" }) {
             </div>
           </div>
           <div className="aksi">
-            {session && belum.length > 0 && peran !== "perusahaan" && !(jatah && jatah.terpakai >= jatah.batas) && (
+            {akses.aktif && belum.length > 0 && peran !== "perusahaan" && !(jatah && jatah.terpakai >= jatah.batas) && (
               <button
                 type="button"
                 className="pb-btn pb-btn-primary"
@@ -626,10 +709,15 @@ export function MulaiPage({ linkedin: linkedinAwal = "" }) {
                 {menulis === "awal" ? <Loader2 size={15} className="pb-po-putar" /> : <Wand2 size={15} />} {jumlahEmail ? t("Tulis 3 email berikutnya", "Write 3 more emails") : t("Tulis email untuk 3 teratas", "Write emails for the top 3")}
               </button>
             )}
-            {!session && (
-              <button type="button" className="pb-btn pb-btn-primary" onClick={() => tulisEmail([])}>
-                <Mail size={15} /> {t("Masuk untuk membuat email lamaran", "Sign in to write outreach emails")}
-              </button>
+            {!akses.aktif && akses.siap && (
+              <a className="pb-btn pb-btn-primary" {...tautan("/harga")}>
+                <Lock size={15} /> {t("Buka semua hasil & email", "Unlock all results & emails")}
+              </a>
+            )}
+            {akses.aktif && (
+              <small className="jatah">
+                {t(`Autopilot ${PAKET[akses.paket]?.nama} aktif sampai ${new Date(akses.sampai).toLocaleDateString("id-ID", { day: "numeric", month: "long" })}`, `${PAKET[akses.paket]?.nama} Autopilot active until ${new Date(akses.sampai).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`)}
+              </small>
             )}
             <button type="button" className="pb-btn pb-btn-ghost" onClick={ulangi}>
               <RotateCcw size={15} /> {t("Pakai CV lain", "Use another CV")}
@@ -637,12 +725,7 @@ export function MulaiPage({ linkedin: linkedinAwal = "" }) {
             {jatah && (
               <small className="jatah">
                 {t(`Email hari ini: ${jatah.terpakai}/${jatah.batas}`, `Emails today: ${jatah.terpakai}/${jatah.batas}`)}
-                {jatah.terpakai >= jatah.batas && !jatah.berbayar && (
-                  <>
-                    {" · "}
-                    <a {...tautan("/harga")}>{t("Tambah jatah dengan paket", "Get more with a plan")}</a>
-                  </>
-                )}
+                {jatah.terpakai >= jatah.batas && ` · ${t("terisi lagi besok", "resets tomorrow")}`}
               </small>
             )}
           </div>
@@ -654,21 +737,33 @@ export function MulaiPage({ linkedin: linkedinAwal = "" }) {
         )}
         {galatEmail && <p className="pb-ap-galat">{galatEmail}</p>}
         <div className="pb-ap-daftar">
-          {hasil.loker.map((j, i) => (
-            <KartuHasil
-              key={j.id}
-              j={j}
-              no={i + 1}
-              email={email[j.id]}
-              bolehTulis={!!session}
-              menulis={menulis === j.id || menulis === "awal"}
-              onTulis={(x) => {
-                if (!session) return tulisEmail([]);
-                setMenulis(x.id);
-                tulisEmail([x]).finally(() => setMenulis(null));
-              }}
-            />
-          ))}
+          {hasil.loker.map((j, i) =>
+            !akses.aktif && i >= TERLIHAT_GRATIS ? null : (
+              <KartuHasil
+                key={j.id}
+                j={j}
+                no={i + 1}
+                email={email[j.id]}
+                bolehTulis={!!session}
+                terkunci={!akses.aktif}
+                menulis={menulis === j.id || menulis === "awal"}
+                onTulis={(x) => {
+                  setMenulis(x.id);
+                  tulisEmail([x]).finally(() => setMenulis(null));
+                }}
+              />
+            ),
+          )}
+          {!akses.aktif && akses.siap && (
+            <div className="pb-ap-terkunci">
+              <div className="buram-daftar">
+                {hasil.loker.slice(TERLIHAT_GRATIS).map((j, i) => (
+                  <KartuBuram key={j.id} j={j} no={TERLIHAT_GRATIS + i + 1} />
+                ))}
+              </div>
+              <KunciPaket sisa={Math.max(0, hasil.loker.length - TERLIHAT_GRATIS)} />
+            </div>
+          )}
         </div>
         <p className="pb-ap-kaki">
           {t(
@@ -788,7 +883,12 @@ export function MulaiPage({ linkedin: linkedinAwal = "" }) {
             <span>{t("Untuk loker teratas, AI menulis email singkat yang siap kamu kirim ke perekrut", "For the top jobs, AI writes a short email ready to send to the recruiter")}</span>
           </li>
         </ul>
-        <p className="pb-ap-kecil">{t(`Gratis untuk mencoba: pencocokan tanpa batas dan ${EMAIL_AWAL} email per hari setelah masuk akun.`, `Free to try: unlimited matching and ${EMAIL_AWAL} emails a day once you sign in.`)}</p>
+        <p className="pb-ap-kecil">
+          {t(
+            `Gratis tanpa akun: analisis CV dan ${TERLIHAT_GRATIS} loker teratas. Semua hasil dan email lamaran terbuka dengan paket: Starter ${lamaAkses("coba")}, Pro ${lamaAkses("aktif")}, Max ${lamaAkses("serius")}.`,
+            `Free, no account needed: CV analysis and the top ${TERLIHAT_GRATIS} jobs. All results and recruiter emails unlock with a plan: Starter ${lamaAkses("coba")}, Pro ${lamaAkses("aktif")}, Max ${lamaAkses("serius")}.`,
+          )}
+        </p>
       </div>
     );
   }
