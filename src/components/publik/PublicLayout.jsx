@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Menu,
+  Wand2,
   BookOpen,
   X,
   ChevronDown,
@@ -76,6 +77,7 @@ const I = {
   magang: { t: t("Loker magang / internship", "Internships"), d: t("MagangHub Kemnaker dan program magang perusahaan", "MagangHub and company internship programmes"), path: "/magang", Ikon: GraduationCap, baru: true },
   urgent: { t: "Urgently hiring", d: t("Perusahaan yang ingin segera merekrut", "Companies hiring as soon as possible"), path: "/loker?urgent=1", Ikon: Clock, baru: true },
   pasang: { t: t("Pasang loker", "Post a job"), d: t("Untuk perusahaan: loker prioritas mulai Rp35rb", "For employers: featured jobs from Rp35k"), path: "/pemberi-kerja", Ikon: Megaphone },
+  autopilot: { t: t("Autopilot Lamar", "Apply Autopilot"), d: t("Unggah CV, dapat loker cocok + email lamaran", "Upload a CV, get matched jobs + outreach emails"), path: "/mulai", Ikon: Wand2, baru: true },
   cocok: { t: t("Cocok untukku", "Matched for me"), d: t("Loker yang paling sesuai dengan CV-mu", "Jobs that best fit your CV"), path: ke("jobfinder"), Ikon: Sparkles },
   simpan: { t: t("Tersimpan", "Saved"), d: t("Loker yang sudah kamu simpan", "Jobs you have saved"), path: ke("saved"), Ikon: Bookmark },
   lamaran: { t: t("Lamaran saya", "My applications"), d: t("Pantau status setiap lamaran", "Track the status of each application"), path: ke("applications"), Ikon: Send },
@@ -109,7 +111,7 @@ export const MENU_APLIKASI = [
     label: t("Loker", "Jobs"),
     promo: "loker",
     kolom: [
-      { judul: t("Cari", "Search"), items: [I.semua, I.urgent, I.bidang, I.remote, I.freelance, I.bumn, I.magang, I.cocok] },
+      { judul: t("Cari", "Search"), items: [I.autopilot, I.semua, I.urgent, I.bidang, I.remote, I.freelance, I.bumn, I.magang, I.cocok] },
       { judul: t("Punyaku", "Mine"), items: [I.simpan, I.lamaran, I.rencana] },
     ],
   },
@@ -136,7 +138,7 @@ export const MENU_PUBLIK = [
     label: t("Loker", "Jobs"),
     promo: "loker",
     kolom: [
-      { judul: t("Cari loker", "Find jobs"), items: [I.semua, I.urgent, I.bidang, I.remote, I.freelance, I.bumn, I.magang] },
+      { judul: t("Cari loker", "Find jobs"), items: [I.autopilot, I.semua, I.urgent, I.bidang, I.remote, I.freelance, I.bumn, I.magang] },
       { judul: t("Riset sebelum melamar", "Research before applying"), items: [I.peta, I.cek, I.kalkulator] },
     ],
   },

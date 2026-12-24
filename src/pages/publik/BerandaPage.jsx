@@ -3,6 +3,7 @@ import {
   Search,
   MapPin,
   ArrowRight,
+  Wand2,
   Check,
   FilePlus2,
   MessageSquareQuote,
@@ -38,6 +39,8 @@ import { usePetaGaji, useDaftarLoker } from "../../hooks/useLoker";
 import { SEMUA_TIER, rupiah, labelDurasi } from "../../data/paket";
 import { FAQ_BERANDA } from "../../data/faq";
 import { keHalaman, tautan } from "../../utils/navigasi";
+import { titipCv } from "../../utils/titipAutopilot";
+import { rapikanLinkedin } from "./MulaiPage";
 import { logoPerusahaan, waktuRelatif, kotaDari } from "../../utils/sumberLoker";
 import { useKurs, rupiahPenuh, formatWaktuKurs } from "../../utils/kurs";
 import { keTahunan } from "../../utils/hitungGaji";
@@ -247,6 +250,63 @@ function MiniSuara() {
 
 /* ---------------------------------------------------------------- */
 
+/** Pintu masuk Autopilot Lamar di hero: tempel link LinkedIn atau unggah CV. */
+function AutopilotBeranda() {
+  const [li, setLi] = React.useState("");
+  const [galat, setGalat] = React.useState("");
+  const fileRef = React.useRef(null);
+  const kirim = (e) => {
+    e.preventDefault();
+    const l = rapikanLinkedin(li);
+    if (!l) return setGalat(t("Tempel link profil LinkedIn, contohnya linkedin.com/in/namamu", "Paste a LinkedIn profile link, e.g. linkedin.com/in/yourname"));
+    keHalaman(`/${l}`);
+  };
+  return (
+    <div className="pb-ap-beranda">
+      <div className="kepala">
+        <span className="ikon">
+          <Wand2 size={16} />
+        </span>
+        <div>
+          <b>{t("Atau biarkan Workly yang mencarikan", "Or let Workly do the searching")}</b>
+          <span>{t("Workly membaca CV-mu, memilih loker terbaru yang paling cocok, lalu menuliskan email untuk perekrutnya.", "Workly reads your CV, picks the newest best-matched jobs, and writes the email to the recruiter.")}</span>
+        </div>
+        <span className="baru">{t("Baru", "New")}</span>
+      </div>
+      <form onSubmit={kirim}>
+        <input
+          value={li}
+          onChange={(e) => {
+            setLi(e.target.value);
+            setGalat("");
+          }}
+          placeholder={t("Tempel link profil LinkedIn-mu", "Paste your LinkedIn profile link")}
+          aria-label="LinkedIn"
+        />
+        <button className="pb-btn pb-btn-primary">
+          {t("Mulai", "Start")} <ArrowRight size={15} />
+        </button>
+        <button type="button" className="pb-btn pb-btn-outline" onClick={() => fileRef.current?.click()}>
+          {t("Unggah CV", "Upload CV")}
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".pdf,.docx,.txt,.md"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            titipCv(f);
+            keHalaman("/mulai");
+          }}
+        />
+      </form>
+      {galat && <small className="galat">{galat}</small>}
+    </div>
+  );
+}
+
 export function BerandaPage() {
   const { statistik: st, loading, total } = useJobs();
   const { session } = useAuth();
@@ -356,6 +416,8 @@ export function BerandaPage() {
               {t("Cari loker", "Find jobs")}
             </button>
           </form>
+
+          <AutopilotBeranda />
 
           <div className="pb-popular">
             <span>{t("Populer:", "Popular:")}</span>
