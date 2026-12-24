@@ -99,9 +99,20 @@ async function cariLoker(f, kursor, n = PER_HALAMAN) {
   Object.entries(f).forEach(([k, v]) => v && p.set(k, v));
   if (kursor) p.set("c", kursor);
   // Kunci bersama supaya lolos penjaga anti-scraping di /api/loker
-  const kunci = Deno.env.get("JOBLY_API_KUNCI");
-  const res = await fetch(`${SITUS}/api/loker?${p}`, { headers: kunci ? { "x-jobly-kunci": kunci } : {} });
-  if (!res.ok) throw new Error(`API Workly ${res.status}`);
+  const kunci = (Deno.env.get("JOBLY_API_KUNCI") ?? "").trim();
+  const res = await fetch(`${SITUS}/api/loker?${p}`, {
+    headers: { "User-Agent": "WorklyBot/1.0", ...(kunci ? { "x-jobly-kunci": kunci } : {}) },
+  });
+  if (!res.ok) {
+    const isi = (await res.text().catch(() => "")).slice(0, 160);
+    let saran = "";
+    if (res.status === 403)
+      saran = kunci
+        ? " Kunci JOBLY_API_KUNCI di Supabase berbeda dengan di Vercel, atau Vercel belum di-redeploy setelah kunci diisi."
+        : " Secret JOBLY_API_KUNCI belum diisi di Supabase.";
+    else if (res.status === 429) saran = " Terlalu banyak permintaan; coba lagi 1 menit lagi.";
+    throw new Error(`API Workly ${res.status}: ${isi}${saran}`);
+  }
   return res.json();
 }
 
@@ -125,6 +136,40 @@ function barisLoker(r, opsi = {}) {
 }
 
 /** 5 loker + 5 freelance ke grup. Mengembalikan ringkasan untuk log / admin. */
+/**
+ * Cadangan bila /api/loker tidak bisa diakses: ambil loker terbaru langsung
+ * dari tabel loker DB1 dengan service role. Hanya untuk bagian loker umum
+ * (freelance ada di DB2 yang kuncinya tidak tersedia di sini).
+ */
+async function cariLokerLangsung(_f, kursor, n = 48) {
+  const url = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, "");
+  const k = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const tabel = Deno.env.get("JOBLY_TABEL_LOKER") ?? "jobs";
+  const mulai = Number(kursor) || 0;
+  const kepala = k.startsWith("sb_") ? { apikey: k } : { apikey: k, Authorization: `Bearer ${k}` };
+  let galat = "";
+  for (const urut of ["date_posted.desc.nullslast", "created_at.desc.nullslast", "id.desc"]) {
+    const res = await fetch(`${url}/rest/v1/${tabel}?select=*&order=${urut}&limit=${n}&offset=${mulai}`, { headers: kepala });
+    if (res.ok) {
+      const rows = (await res.json()).map((r) => ({ ...r, _s: "db1" }));
+      return { rows, kursor: rows.length === n ? String(mulai + n) : null };
+    }
+    galat = `${res.status}: ${(await res.text()).slice(0, 120)}`;
+  }
+  throw new Error(`tabel ${tabel} ${galat}`);
+}
+
+/** Ringkasan pengaturan untuk /kirimharian, supaya penyebab gagal terlihat. */
+function cekPengaturan() {
+  const ada = (n) => ((Deno.env.get(n) ?? "").trim() ? "✓" : "✗");
+  return [
+    `${ada("TELEGRAM_GRUP_ID")} TELEGRAM_GRUP_ID${H.GRUP() ? ` (${H.GRUP()})` : ""}`,
+    `${ada("TELEGRAM_GRUP_TOPIK")} TELEGRAM_GRUP_TOPIK${H.TOPIK_LOKER() ? ` (${H.TOPIK_LOKER()})` : " (kosong = topik General)"}`,
+    `${ada("JOBLY_API_KUNCI")} JOBLY_API_KUNCI`,
+    `Situs: ${SITUS}`,
+  ].join("\n");
+}
+
 async function kirimHarian() {
   const grup = H.GRUP();
   if (!grup) throw new Error("secret TELEGRAM_GRUP_ID belum di-set");
@@ -149,7 +194,15 @@ async function kirimHarian() {
   ];
   for (const b of bagian) {
     try {
-      const rows = await H.pilihLoker(cariLoker, b.filter, { freelance: b.jenis === "freelance" });
+      let rows;
+      try {
+        rows = await H.pilihLoker(cariLoker, b.filter, { freelance: b.jenis === "freelance" });
+      } catch (e) {
+        if (b.jenis !== "loker") throw e;
+        // API situs gagal: loker umum tetap dikirim langsung dari database
+        hasil.push(`loker: API situs gagal (${e?.message}); memakai database langsung`);
+        rows = await H.pilihLoker(cariLokerLangsung, {}, { freelance: false });
+      }
       if (!rows.length) {
         hasil.push(`${b.jenis}: tidak ada loker baru`);
         continue;
@@ -572,8 +625,11 @@ Tanpa alasan khusus: <code>/tolakloker ${kode}</code>`, {
       return new Response("ok");
     }
     if (perintah === "/kirimharian") {
-      if (!S.adalahAdmin(userId)) return new Response("ok");
-      await kirim(chatId, "Mengirim loker harian ke grup...");
+      if (!S.adalahAdmin(userId)) {
+        await kirim(chatId, `Perintah ini khusus admin. ID Telegram-mu <code>${esc(userId)}</code> belum ada di secret TELEGRAM_ADMIN_IDS.`);
+        return new Response("ok");
+      }
+      await kirim(chatId, `Mengirim loker harian ke grup…\n\n${esc(cekPengaturan())}`);
       const hasil = await kirimHarian().catch((e) => [`gagal: ${e?.message}`]);
       await kirim(chatId, `Selesai:\n${hasil.map((x) => `• ${esc(x)}`).join("\n")}`);
       return new Response("ok");

@@ -518,8 +518,10 @@ export function jagaAkses(req, aksi) {
   if (process.env.JOBLY_TANPA_PENJAGA === "1") return null;
   const h = req.headers;
   // Layanan Workly sendiri (mis. bot Telegram) memakai kunci rahasia bersama
-  const kunciServer = process.env.JOBLY_API_KUNCI;
-  if (kunciServer && h["x-jobly-kunci"] === kunciServer) return null;
+  // Dirapikan dulu: spasi/baris baru yang ikut tertempel saat mengisi
+  // environment variable sering membuat kunci yang benar tetap ditolak.
+  const kunciServer = String(process.env.JOBLY_API_KUNCI || "").trim();
+  if (kunciServer && String(h["x-jobly-kunci"] || "").trim() === kunciServer) return null;
   const ua = String(h["user-agent"] || "");
   if (!ua || UA_SKRIP.test(ua)) return { status: 403, error: "Akses otomatis tidak diizinkan." };
 
