@@ -54,7 +54,7 @@ const TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 const RAHASIA = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "";
 const SITUS = (Deno.env.get("JOBLY_URL") ?? "https://workly.id").replace(/\/+$/, "");
 const PER_HALAMAN = 5;
-const KUNCI_JADWAL = Deno.env.get("KUNCI_JADWAL") ?? "";
+const KUNCI_JADWAL = (Deno.env.get("KUNCI_JADWAL") ?? "").trim();
 
 // Pesan dari topik grup: balasan dikirim ke topik yang sama
 const utas = new AsyncLocalStorage();
@@ -500,7 +500,10 @@ serve(async (req) => {
   if (!TOKEN) return new Response("TELEGRAM_BOT_TOKEN belum di-set", { status: 500 });
   // Kiriman harian dari pg_cron
   if (req.headers.get("x-workly-jadwal") !== null) {
-    if (!KUNCI_JADWAL || req.headers.get("x-workly-jadwal") !== KUNCI_JADWAL) return new Response("forbidden", { status: 403 });
+    if (!KUNCI_JADWAL || (req.headers.get("x-workly-jadwal") ?? "").trim() !== KUNCI_JADWAL) {
+      console.warn(`jadwal ditolak: ${KUNCI_JADWAL ? "kunci tidak cocok" : "secret KUNCI_JADWAL kosong"}`);
+      return new Response(KUNCI_JADWAL ? "forbidden: kunci jadwal tidak cocok" : "forbidden: secret KUNCI_JADWAL kosong", { status: 403 });
+    }
     const hasil = await kirimHarian().catch((e) => [`gagal: ${e?.message}`]);
     return new Response(JSON.stringify({ hasil }), { headers: { "Content-Type": "application/json" } });
   }
