@@ -645,7 +645,9 @@ Tanpa alasan khusus: <code>/tolakloker ${kode}</code>`, {
         await kirim(chatId, `Perintah ini khusus admin. ID Telegram-mu <code>${esc(userId)}</code> belum ada di secret TELEGRAM_ADMIN_IDS.`);
         return new Response("ok");
       }
-      await kirim(chatId, `Mengirim loker harian ke grup…\n\n${esc(cekPengaturan())}`);
+      // Ringkasan pengaturan hanya ditampilkan bila ada yang belum diisi
+      const cek = cekPengaturan();
+      await kirim(chatId, cek.includes("✗") ? `Mengirim loker harian ke grup…\n\nPengaturan yang belum lengkap:\n${esc(cek)}` : "Mengirim loker harian ke grup…");
       const hasil = await kirimHarian().catch((e) => [`gagal: ${e?.message}`]);
       await kirim(chatId, `Selesai:\n${hasil.map((x) => `• ${esc(x)}`).join("\n")}`);
       return new Response("ok");
