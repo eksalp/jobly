@@ -932,10 +932,16 @@ export function TesKerjaPanel({ setActive, mode = "umum" }) {
     const keluar = () => {
       if (contoh || window.confirm(t("Keluar dari tes? Tes tetap dihitung terpakai, dan jawabanmu sejauh ini tidak tersimpan.", "Leave the test? It still counts as used, and your answers so far won't be saved."))) setJalan(null);
     };
-    if (tes.id === "gambar") return <TesGambar onBatal={() => setJalan(null)} />;
+    // Tombol di dalam tes (pilihan jawaban, papan angka) tidak dicatat pelacak t.js
+    const tanpaLacak = (el) => (
+      <div data-lacak-off style={{ display: "contents" }}>
+        {el}
+      </div>
+    );
+    if (tes.id === "gambar") return tanpaLacak(<TesGambar onBatal={() => setJalan(null)} />);
     if (tes.id === "disc") {
       const soalDisc = buatSoal("disc", benih, contoh);
-      return (
+      return tanpaLacak(
         <TesDisc
           soal={soalDisc}
           contoh={contoh}
@@ -945,7 +951,7 @@ export function TesKerjaPanel({ setActive, mode = "umum" }) {
       );
     }
     if (tes.id === "kecermatan") {
-      return (
+      return tanpaLacak(
         <TesKecermatan
           benih={benih}
           contoh={contoh}
@@ -958,7 +964,7 @@ export function TesKerjaPanel({ setActive, mode = "umum" }) {
       );
     }
     if (tes.id === "kraepelin") {
-      return (
+      return tanpaLacak(
         <TesKraepelin
           benih={benih}
           contoh={contoh}
@@ -974,7 +980,7 @@ export function TesKerjaPanel({ setActive, mode = "umum" }) {
     // Sisa waktu memperhitungkan waktu yang sudah berjalan (mis. halaman dimuat ulang)
     const lewat = jalan.sesi?.mulai_at ? Math.floor((Date.now() - new Date(jalan.sesi.mulai_at).getTime()) / 1000) : 0;
     const batas = tes.menit ? Math.max(30, (contoh ? 2 * 60 : tes.menit * 60) - (contoh ? 0 : lewat)) : 0;
-    return (
+    return tanpaLacak(
       <TesPilihan
         tes={tes}
         soal={soal}
