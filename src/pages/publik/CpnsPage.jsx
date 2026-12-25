@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Check, ChevronDown, FileText, Landmark, ListChecks, Loader2, Search, ShieldCheck, Timer } from "lucide-react";
+import { ArrowRight, BookOpen, Check, ChevronDown, FileText, Landmark, ListChecks, Loader2, Search, ShieldCheck, Timer } from "lucide-react";
 import { PublicLayout } from "../../components/publik/PublicLayout";
 import { tautan } from "../../utils/navigasi";
 import { SKD, AMBANG_KHUSUS } from "../../data/cpns/skd.js";
@@ -128,6 +128,9 @@ export function CpnsPage() {
           <a className="pb-btn pb-btn-primary" {...tautan("/dashboard/cpns")}>
             <ListChecks size={16} /> {t("Mulai tryout SKD", "Start an SKD tryout")}
           </a>
+          <a className="pb-btn pb-btn-outline" {...tautan("/cpns/materi")}>
+            <BookOpen size={16} /> {t("Pelajari materi SKD", "Study SKD material")}
+          </a>
           <a className="pb-btn pb-btn-outline" href="#skb">
             <Search size={16} /> {t("Cari materi SKB", "Find SKB topics")}
           </a>
@@ -173,6 +176,9 @@ export function CpnsPage() {
                     </li>
                   ))}
                 </ul>
+                <a className="pb-link pb-cp-materi" {...tautan(`/cpns/materi#sub-${k.sub}`)}>
+                  {t(`Pelajari materi ${k.sub}`, `Study ${k.sub} material`)} <ArrowRight size={14} />
+                </a>
               </div>
             ))}
           </div>

@@ -1138,9 +1138,14 @@ export function TesKerjaPanel({ setActive, mode = "umum" }) {
               )}
             </p>
           </div>
-          <a className="pb-btn pb-btn-outline pb-btn-sm" {...tautan("/cpns")}>
-            {t("Alur seleksi & materi SKB", "Selection steps & SKB topics")} <ArrowRight size={14} />
-          </a>
+          <div className="pb-skd-tautan">
+            <a className="pb-btn pb-btn-primary pb-btn-sm" {...tautan("/cpns/materi")}>
+              {t("Pelajari materi SKD", "Study SKD material")} <ArrowRight size={14} />
+            </a>
+            <a className="pb-btn pb-btn-outline pb-btn-sm" {...tautan("/cpns")}>
+              {t("Alur seleksi & materi SKB", "Selection steps & SKB topics")} <ArrowRight size={14} />
+            </a>
+          </div>
         </div>
       ) : (
         <PaketSeleksi IKON={IKON} namaTes={(id) => cariTes(id)?.nama || id} statusTes={(id) => perJenis[id]?.status} onPilihTes={keKartu} />

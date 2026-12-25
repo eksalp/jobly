@@ -26,7 +26,7 @@ function urutan(kunci, n) {
 const IKON_KOTAK = { fakta: Info, tips: Lightbulb, awas: TriangleAlert };
 const LABEL_KOTAK = { fakta: "Perlu diketahui", tips: "Tips", awas: "Hati-hati" };
 
-function Blok({ b, kunciLatihan, latihan, setLatihan }) {
+export function Blok({ b, kunciLatihan, latihan, setLatihan }) {
   const [buka, setBuka] = useState(false);
   switch (b.t) {
     case "p":

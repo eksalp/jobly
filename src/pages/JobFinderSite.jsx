@@ -17,6 +17,7 @@ import { LokerPage } from "./publik/LokerPage";
 import { DetailLokerPage } from "./publik/DetailLokerPage";
 import { LamarPage } from "./publik/LamarPage";
 import { CpnsPage } from "./publik/CpnsPage";
+import { MateriCpnsPage } from "./publik/MateriCpnsPage";
 import { MulaiPage, rapikanLinkedin } from "./publik/MulaiPage";
 import { KalkulatorPage } from "./publik/KalkulatorPage";
 import { FaqPage } from "./publik/FaqPage";
@@ -62,7 +63,7 @@ const DASH_IDS = Object.keys(PANEL_META);
  *   /pemberi-kerja/dasbor     Dasbor pemberi kerja (wajib masuk)
  *   /pemberi-kerja/admin      Moderasi loker pemberi kerja (admin)
  */
-const HALAMAN_PUBLIK = ["beranda", "loker", "detail", "kalkulator", "faq", "dokumen", "remote", "freelance", "magang", "bumn", "bidang", "sertifikasi", "cek", "petagaji", "panduan", "panduanDetail", "kelas", "latihan", "mitra", "lamar", "cpns", "mulai"];
+const HALAMAN_PUBLIK = ["beranda", "loker", "detail", "kalkulator", "faq", "dokumen", "remote", "freelance", "magang", "bumn", "bidang", "sertifikasi", "cek", "petagaji", "panduan", "panduanDetail", "kelas", "latihan", "mitra", "lamar", "cpns", "cpnsMateri", "mulai"];
 const DOKUMEN = ["kebijakan-privasi", "syarat-ketentuan", "disclaimer"];
 const HALAMAN_AUTH = ["login", "register", "forgot"];
 // Halaman pemberi kerja yang wajib masuk (bukan bagian dari dashboard pencari kerja)
@@ -112,6 +113,8 @@ function parsePath(pathname) {
   if (path === "/magang") return { page: "magang" };
   if (path === "/bumn") return { page: "bumn" };
   if (path === "/cpns") return { page: "cpns" };
+  if (path === "/cpns/materi" || path === "/cpns/materi/") return { page: "cpnsMateri" };
+  if (path.startsWith("/cpns/materi/")) return { page: "cpnsMateri", slug: path.slice("/cpns/materi/".length).replace(/\/$/, "") };
   if (path === "/mulai" || path === "/autopilot") return { page: "mulai" };
   // workly.id/https://www.linkedin.com/in/nama → Autopilot dengan link terisi
   {
@@ -298,6 +301,9 @@ function JobFinderApp() {
       break;
     case "cpns":
       isi = <CpnsPage />;
+      break;
+    case "cpnsMateri":
+      isi = <MateriCpnsPage key={rute.slug || "daftar"} slug={rute.slug} />;
       break;
     case "lamar":
       isi = <LamarPage nomor={rute.nomor} />;
