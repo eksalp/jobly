@@ -315,26 +315,57 @@ const PETA_BIDANG = new Map(BIDANG_BOT.flatMap((b) => b.perintah.map((p) => [`/$
 const JUMLAH_BIDANG = 15;
 
 /**
+ * Pilih n loker secara acak dari kolam, maksimal 2 loker per perusahaan
+ * supaya bervariasi, lalu diurutkan dari yang terbaru.
+ */
+function pilihAcak(kolam, n) {
+  const unik = [...new Map(kolam.map((r) => [r.job_url || r.id, r])).values()];
+  for (let i = unik.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [unik[i], unik[j]] = [unik[j], unik[i]];
+  }
+  const perPt = new Map();
+  const pilih = [];
+  const sisa = [];
+  for (const r of unik) {
+    const pt = String(r.company || r.perusahaan || "").toLowerCase().trim();
+    const k = perPt.get(pt) || 0;
+    if (pilih.length < n && (!pt || k < 2)) {
+      pilih.push(r);
+      perPt.set(pt, k + 1);
+    } else sisa.push(r);
+  }
+  for (const r of sisa) if (pilih.length < n) pilih.push(r);
+  const tgl = (r) => Date.parse(r.date_posted || r.tanggal || r.created_at || "") || 0;
+  return pilih.sort((a, b) => tgl(b) - tgl(a));
+}
+
+/**
  * 15 loker terbaru satu bidang, dikirim di chat/topik yang sama dengan
  * perintahnya. Dipecah per 5 loker karena batas 4.096 karakter per pesan.
  */
 async function kirimBidang(chatId, b, sisaTeks = "") {
   await tg("sendChatAction", { chat_id: chatId, action: "typing" });
   const f = { ...(b.filter || { bidang: b.slug }), ...bacaPermintaan(sisaTeks) };
-  let rows = [];
+  // Ambil sampai 96 loker terbaru lalu pilih 15 secara acak, supaya dua orang
+  // yang mengetik perintah yang sama tidak selalu mendapat daftar yang sama.
+  let kolam = [];
   try {
-    rows = (await cariLoker(f, "", JUMLAH_BIDANG)).rows || [];
+    const h1 = await cariLoker(f, "", 48);
+    kolam = h1.rows || [];
+    if (h1.kursor) kolam = kolam.concat((await cariLoker(f, h1.kursor, 48).catch(() => ({ rows: [] }))).rows || []);
   } catch (e) {
     console.error("bidang:", e?.message);
     return kirim(chatId, "Maaf, data loker sedang tidak bisa dimuat. Coba lagi sebentar lagi ya.");
   }
+  const rows = pilihAcak(kolam, JUMLAH_BIDANG);
   const linkSitus = b.link || `${SITUS}/loker?${new URLSearchParams(Object.fromEntries(Object.entries(f).filter(([, v]) => v)))}`;
   if (!rows.length) {
     return kirim(chatId, `Belum ada loker ${esc(b.nama)} yang cocok saat ini.`, {
       reply_markup: { inline_keyboard: [[{ text: "Cari di situs", url: linkSitus }]] },
     });
   }
-  const judul = `💼 <b>${rows.length} loker ${esc(b.nama)} terbaru</b>${sisaTeks.trim() ? ` · ${esc(sisaTeks.trim())}` : ""}`;
+  const judul = `💼 <b>${rows.length} loker ${esc(b.nama)} pilihan</b>${sisaTeks.trim() ? ` · ${esc(sisaTeks.trim())}` : ""}\n<i>Diacak dari ${kolam.length} loker terbaru. Ketik perintahnya lagi untuk daftar lain.</i>`;
   for (let i = 0; i < rows.length; i += 5) {
     const daftar = rows.slice(i, i + 5).map((r, k) => `${i + k + 1}. ${barisLoker(r, { tanpaTanggal: b.tanpaTanggal })}`).join("\n\n");
     const akhir = i + 5 >= rows.length;
