@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
-  ArrowRight, Check, ChevronDown, Copy, ExternalLink, FileUp, Link2, Loader2, Lock, Mail, RotateCcw, Sparkles, Wand2, X,
+  ArrowRight, Check, ChevronDown, Copy, ExternalLink, FileUp, Linkedin, Loader2, Lock, Mail, RotateCcw, Sparkles, Wand2, X,
 } from "lucide-react";
 import { PublicLayout } from "../../components/publik/PublicLayout";
 import { LogoKotak } from "../../components/publik/LogoKotak";
+import { PanduanLinkedin } from "../../components/autopilot/PanduanLinkedin";
 import { useAuth } from "../../context/AuthContext";
 import { useJobs } from "../../context/JobsContext";
 import { supabase } from "../../lib/supabaseClient";
@@ -383,7 +384,7 @@ export function MulaiPage({ linkedin: linkedinAwal = "" }) {
   const akses = useAkses(session);
   const awal = useRef(muat());
   const [tahap, setTahap] = useState(awal.current?.hasil ? "hasil" : linkedinAwal ? "linkedin" : "isi");
-  const [linkedin, setLinkedin] = useState(rapikanLinkedin(linkedinAwal) || awal.current?.linkedin || "");
+  const [linkedin] = useState(rapikanLinkedin(linkedinAwal) || awal.current?.linkedin || "");
   const [tanya, setTanya] = useState({ posisi: "", keahlian: "", pengalaman: "", kota: "" });
   const [galat, setGalat] = useState("");
   const [status, setStatus] = useState({});
@@ -839,50 +840,24 @@ export function MulaiPage({ linkedin: linkedinAwal = "" }) {
                 {t("Kembali, saya punya CV", "Back, I have a CV")}
               </button>
             </form>
-          ) : tahap === "linkedin" && linkedin ? (
+          ) : tahap === "linkedin" ? (
             <div className="pb-ap-li">
               <b>
-                <Link2 size={16} /> {t("Satu langkah lagi untuk profil LinkedIn-mu", "One more step for your LinkedIn profile")}
+                <Linkedin size={16} /> {t("Pakai profil LinkedIn", "Use your LinkedIn profile")}
               </b>
-              <p>{t("LinkedIn tidak mengizinkan profil dibaca otomatis. Unduh profilmu sebagai PDF, prosesnya kurang dari 30 detik:", "LinkedIn doesn't allow profiles to be read automatically. Download yours as a PDF, it takes under 30 seconds:")}</p>
-              <ol>
-                <li>
-                  <a href={linkedin} target="_blank" rel="noreferrer">
-                    {t("Buka profilmu", "Open your profile")} <ExternalLink size={12} />
-                  </a>
-                </li>
-                <li>{t("Klik tombol \u201cLainnya\u201d (Resources) di bawah foto profil", "Click \u201cMore\u201d (Resources) under your profile photo")}</li>
-                <li>{t("Pilih \u201cSimpan ke PDF\u201d (Save to PDF)", "Choose \u201cSave to PDF\u201d")}</li>
-                <li>{t("Unggah PDF-nya di bawah ini", "Upload the PDF below")}</li>
-              </ol>
+              <p>{t("LinkedIn tidak mengizinkan profil dibaca otomatis, jadi unduh profilmu sebagai PDF. Prosesnya kurang dari 30 detik.", "LinkedIn doesn't allow profiles to be read automatically, so download yours as a PDF. It takes under 30 seconds.")}</p>
+              <PanduanLinkedin profil={linkedin || undefined} />
               {unggah}
               <button type="button" className="pb-ap-tautan" onClick={() => setTahap("isi")}>
-                {t("Ganti cara", "Choose another way")}
+                {t("Kembali", "Back")}
               </button>
             </div>
           ) : (
             <>
-              <form
-                className="pb-ap-tempel"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const l = rapikanLinkedin(linkedin);
-                  if (!l) return setGalat(t("Tempel link profil LinkedIn, contohnya linkedin.com/in/namamu", "Paste a LinkedIn profile link, e.g. linkedin.com/in/yourname"));
-                  setLinkedin(l);
-                  setGalat("");
-                  setTahap("linkedin");
-                }}
-              >
-                <Link2 size={18} />
-                <input value={linkedin} onChange={(e) => setLinkedin(e.target.value)} placeholder="linkedin.com/in/namamu" aria-label={t("Link profil LinkedIn", "LinkedIn profile link")} inputMode="url" autoComplete="url" spellCheck={false} />
-                <button className="pb-btn pb-btn-primary">
-                  {t("Mulai", "Start")} <ArrowRight size={15} />
-                </button>
-              </form>
-              <div className="pb-ap-atau">
-                <span>{t("atau", "or")}</span>
-              </div>
               {unggah}
+              <button type="button" className="pb-btn pb-btn-outline pb-ap-pakai-li" onClick={() => setTahap("linkedin")}>
+                <Linkedin size={16} /> {t("Pakai profil LinkedIn (PDF)", "Use your LinkedIn profile (PDF)")}
+              </button>
               <button type="button" className="pb-ap-tautan" onClick={() => setTahap("tanya")}>
                 {t("Tidak punya CV? Jawab pertanyaan singkat", "No CV? Answer a few quick questions")}
               </button>

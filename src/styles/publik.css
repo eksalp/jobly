@@ -11357,3 +11357,65 @@ html[data-tema="gelap"] .pb-contoh .tombol span:first-child { color: #0b1626; }
 .cp-opsi-gambar .kl-opsi-btn > svg { position: absolute; top: 12px; right: 12px; }
 .pb-cp-sub { display: flex; flex-direction: column; gap: 12px; }
 .pb-cp-sub > .pb-cp-materi { margin-top: auto; padding-top: 14px; }
+
+/* ===== Panduan bergambar PDF LinkedIn (beranda & /mulai) ===== */
+.ap-li-langkah { list-style: none; margin: 0; padding: 0 !important; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; counter-reset: none; }
+.ap-li-langkah > li { display: grid; grid-template-rows: auto 1fr; border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; }
+.ap-li-gambar { position: relative; height: 112px; padding: 10px; background: var(--surface2); border-bottom: 1px solid var(--line2); display: grid; align-content: start; gap: 6px; overflow: hidden; }
+.ap-li-teks { display: grid; align-content: start; gap: 4px; padding: 11px 12px 12px; font-size: 12.5px; line-height: 1.5; color: var(--ink2); }
+.ap-li-teks b { display: flex; align-items: flex-start; gap: 7px; font-size: 13.5px; line-height: 1.35; color: var(--ink); }
+.ap-li-teks b em { flex-shrink: 0; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 99px; background: var(--brand); color: #fff; font-style: normal; font-size: 11.5px; }
+.ap-li-buka { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 12.5px; font-weight: 700; color: var(--brand); text-decoration: none; }
+
+/* langkah 1: browser + profil */
+.ap-li-browser { display: flex; align-items: center; gap: 4px; padding: 5px 7px; border-radius: 7px; background: var(--card); border: 1px solid var(--line); }
+.ap-li-browser i { width: 6px; height: 6px; border-radius: 99px; background: var(--line); }
+.ap-li-browser span { margin-left: 4px; font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-li-profil { position: relative; height: 66px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); overflow: hidden; }
+.ap-li-profil .sampul { height: 24px; background: linear-gradient(90deg, #c7d8ee, #dfe8f3); }
+.ap-li-profil .foto { position: absolute; left: 10px; top: 10px; width: 30px; height: 30px; border-radius: 99px; border: 2px solid var(--card); background: #9fb5d1; }
+.ap-li-profil .garis { position: absolute; left: 10px; height: 6px; border-radius: 4px; background: var(--line); }
+.ap-li-profil .g1 { top: 44px; width: 58%; background: #b7c3d3; }
+.ap-li-profil .g2 { top: 54px; width: 38%; }
+
+/* langkah 2: tombol + menu */
+.ap-li-tombol { display: flex; gap: 5px; }
+.ap-li-tombol span { padding: 4px 7px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); font-size: 10px; font-weight: 600; color: var(--ink2); white-space: nowrap; }
+.ap-li-tombol .sorot { border-color: var(--brand); color: var(--brand); box-shadow: 0 0 0 2px var(--brand-soft); }
+.ap-li-menu { display: grid; margin-left: auto; width: 82%; border-radius: 8px; border: 1px solid var(--line); background: var(--card); box-shadow: 0 6px 14px -8px rgba(17, 27, 41, 0.35); overflow: hidden; }
+.ap-li-menu span { position: relative; display: flex; align-items: center; gap: 5px; padding: 4px 8px; font-size: 10.5px; color: var(--ink2); white-space: nowrap; }
+.ap-li-menu .sorot { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+.ap-li-menu .kursor { position: absolute; right: 8px; top: 7px; color: var(--ink); fill: var(--card); }
+
+/* langkah 3: file pdf */
+.ap-li-file { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 9px 10px; border-radius: 9px; background: var(--card); border: 1px solid var(--line); }
+.ap-li-file .pdf { flex-shrink: 0; display: grid; place-items: center; width: 30px; height: 36px; border-radius: 5px; background: #c62828; color: #fff; font-size: 9.5px; font-weight: 800; }
+.ap-li-file b { display: block; font-size: 12px; color: var(--ink); }
+.ap-li-file small { font-size: 10.5px; color: var(--muted); }
+.ap-li-panah { justify-self: center; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 99px; background: var(--brand); color: #fff; animation: apLiNaik 1.6s ease-in-out infinite; }
+@keyframes apLiNaik { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .ap-li-panah { animation: none; } }
+
+/* versi ringkas untuk kartu hero */
+.ap-li-langkah.ringkas .ap-li-gambar { height: 92px; padding: 8px; }
+.ap-li-langkah.ringkas .ap-li-profil { height: 52px; }
+.ap-li-langkah.ringkas .ap-li-profil .sampul { height: 18px; }
+.ap-li-langkah.ringkas .ap-li-profil .foto { top: 6px; width: 24px; height: 24px; }
+.ap-li-langkah.ringkas .ap-li-profil .g1 { top: 34px; }
+.ap-li-langkah.ringkas .ap-li-profil .g2 { top: 43px; }
+.ap-li-langkah.ringkas li:not(:first-child) .ap-li-teks > span { display: none; }
+.ap-li-langkah.ringkas .ap-li-teks { padding: 9px 10px 10px; }
+.ap-li-langkah.ringkas .ap-li-file { margin-top: 2px; }
+
+.pb-ap-pakai-li { justify-self: center; }
+.pb-ap-li .ap-li-langkah { margin: 4px 0 2px; }
+
+@media (max-width: 640px) {
+  .ap-li-langkah { grid-template-columns: minmax(0, 1fr); }
+  .ap-li-langkah > li { grid-template-columns: 128px minmax(0, 1fr); grid-template-rows: none; }
+  .ap-li-gambar { height: auto; min-height: 96px; border-bottom: 0; border-right: 1px solid var(--line2); }
+  .ap-li-langkah.ringkas .ap-li-gambar { height: auto; }
+  .ap-li-langkah.ringkas li .ap-li-teks > span { display: block; }
+  .ap-li-tombol span:not(.sorot) { display: none; }
+  .ap-li-menu { width: 100%; }
+}

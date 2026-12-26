@@ -44,7 +44,7 @@ import { SEMUA_TIER, rupiah, labelDurasi } from "../../data/paket";
 import { FAQ_BERANDA } from "../../data/faq";
 import { keHalaman, tautan } from "../../utils/navigasi";
 import { titipCv } from "../../utils/titipAutopilot";
-import { rapikanLinkedin } from "./MulaiPage";
+import { PanduanLinkedin } from "../../components/autopilot/PanduanLinkedin";
 import { logoPerusahaan, waktuRelatif, kotaDari } from "../../utils/sumberLoker";
 import { useKurs, rupiahPenuh, formatWaktuKurs } from "../../utils/kurs";
 import { keTahunan } from "../../utils/hitungGaji";
@@ -254,11 +254,9 @@ function MiniSuara() {
 
 /* ---------------------------------------------------------------- */
 
-/** Hero: tempel link LinkedIn atau unggah/seret CV, langsung ke Autopilot. */
+/** Hero: unggah/seret CV atau PDF profil LinkedIn, langsung ke Autopilot. */
 function AutopilotHero() {
   const [mode, setMode] = React.useState("cv"); // cv | linkedin
-  const [li, setLi] = React.useState("");
-  const [galat, setGalat] = React.useState("");
   const [seret, setSeret] = React.useState(false);
   const fileRef = React.useRef(null);
   const pakai = (f) => {
@@ -266,12 +264,32 @@ function AutopilotHero() {
     titipCv(f);
     keHalaman("/mulai");
   };
-  const kirimLi = (e) => {
-    e.preventDefault();
-    const l = rapikanLinkedin(li);
-    if (!l) return setGalat(t("Tempel link profil LinkedIn, contohnya linkedin.com/in/namamu", "Paste a LinkedIn profile link, e.g. linkedin.com/in/yourname"));
-    keHalaman(`/${l}`);
-  };
+  const zona = (judul, ket, terima) => (
+    <div
+      className={`seret ${seret ? "aktif" : ""}`}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setSeret(true);
+      }}
+      onDragLeave={() => setSeret(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setSeret(false);
+        pakai(e.dataTransfer.files?.[0]);
+      }}
+      onClick={() => fileRef.current?.click()}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && fileRef.current?.click()}
+    >
+      <span className="ikon">
+        <Upload size={20} />
+      </span>
+      <b>{judul}</b>
+      <span>{ket}</span>
+      <input key={terima} ref={fileRef} type="file" accept={terima} hidden onChange={(e) => pakai(e.target.files?.[0])} />
+    </div>
+  );
   return (
     <div className="pb-hero-ap-kartu">
       <div className="tab" role="tablist">
@@ -284,65 +302,19 @@ function AutopilotHero() {
       </div>
 
       {mode === "cv" ? (
-        <div
-          className={`seret ${seret ? "aktif" : ""}`}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setSeret(true);
-          }}
-          onDragLeave={() => setSeret(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setSeret(false);
-            pakai(e.dataTransfer.files?.[0]);
-          }}
-          onClick={() => fileRef.current?.click()}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && fileRef.current?.click()}
-        >
-          <span className="ikon">
-            <Upload size={20} />
-          </span>
-          <b>{t("Seret CV ke sini, atau klik untuk memilih", "Drag your CV here, or click to choose")}</b>
-          <span>{t("PDF atau DOCX · langsung dianalisis", "PDF or DOCX · analysed right away")}</span>
-          <input ref={fileRef} type="file" accept=".pdf,.docx,.txt,.md" hidden onChange={(e) => pakai(e.target.files?.[0])} />
-        </div>
+        zona(
+          t("Seret CV ke sini, atau klik untuk memilih", "Drag your CV here, or click to choose"),
+          t("PDF atau DOCX · langsung dianalisis", "PDF or DOCX · analysed right away"),
+          ".pdf,.docx,.txt,.md",
+        )
       ) : (
         <div className="li">
-          <form onSubmit={kirimLi}>
-            <input
-              value={li}
-              onChange={(e) => {
-                setLi(e.target.value);
-                setGalat("");
-              }}
-              placeholder="linkedin.com/in/namamu"
-              aria-label={t("Link profil LinkedIn", "LinkedIn profile link")}
-            />
-            <button className="pb-btn pb-btn-primary">
-              {t("Mulai", "Start")} <ArrowRight size={15} />
-            </button>
-          </form>
-          <ol className="panduan">
-            <li>
-              <b>1</b>
-              <span>{t("Buka profil LinkedIn-mu", "Open your LinkedIn profile")}</span>
-            </li>
-            <li>
-              <b>2</b>
-              <span>{t("Klik “Lainnya” → “Simpan ke PDF”", "Click “More” → “Save to PDF”")}</span>
-            </li>
-            <li>
-              <b>3</b>
-              <span>{t("Unggah PDF-nya di sini", "Upload the PDF here")}</span>
-            </li>
-          </ol>
-          <button type="button" className="pb-btn pb-btn-outline unggah-li" onClick={() => fileRef.current?.click()}>
-            <Upload size={15} /> {t("Sudah punya PDF LinkedIn? Unggah", "Already have the LinkedIn PDF? Upload")}
-          </button>
-          <input ref={fileRef} type="file" accept=".pdf" hidden onChange={(e) => pakai(e.target.files?.[0])} />
-          {galat && <small className="galat">{galat}</small>}
+          <PanduanLinkedin ringkas />
+          {zona(
+            t("Unggah Profile.pdf dari LinkedIn", "Upload Profile.pdf from LinkedIn"),
+            t("Seret file ke sini, atau klik untuk memilih", "Drag the file here, or click to choose"),
+            ".pdf",
+          )}
         </div>
       )}
       <a className="tanpa-cv" {...tautan("/mulai")}>
@@ -488,7 +460,7 @@ export function BerandaPage() {
             <b>{t("Baru", "New")}</b>
           </span>
           <h1>
-            {t("Tempel CV atau link LinkedIn-mu.", "Drop in your CV or LinkedIn link.")} <span>{t("Dapat 8 loker yang cocok, lengkap dengan email lamarannya.", "Get 8 matching jobs, each with an application email.")}</span>
+            {t("Unggah CV atau PDF LinkedIn-mu.", "Upload your CV or LinkedIn PDF.")} <span>{t("Dapat 8 loker yang cocok, lengkap dengan email lamarannya.", "Get 8 matching jobs, each with an application email.")}</span>
           </h1>
           <p className="pb-lede">
             {t(
